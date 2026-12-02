@@ -1,4 +1,4 @@
-# 02: Abaqus forming simulation
+# 02: Out-of-plane forces
 
 **Domain:** mechanical
 **Tool(s):** Abaqus/CAE Learning Edition 2026
