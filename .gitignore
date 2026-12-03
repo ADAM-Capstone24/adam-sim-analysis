@@ -41,6 +41,37 @@ venv/
 *.ldhi
 *.abt
 
+# ---------- Abaqus ----------
+# Keep the .cae, plus .jnl (replays the model) and .inp (can be a hand-written source deck).
+# Everything else is solver output or session state.
+*.odb
+*.odb_f
+*.msg
+*.sta
+*.lck
+*.ipm
+*.stt
+*.abq
+*.pac
+*.sel
+*.cid
+*.exception
+*.rec
+*.rpy
+*.rpy.*
+*.SMABulk
+*.SMAFocus
+# These extensions also belong to other tools (.prt NX/Creo, .mdl Simulink, .dat measured
+# data), so only ignore them where Abaqus writes them: a study's model/ folder.
+**/model/*.dat
+**/model/*.com
+**/model/*.prt
+**/model/*.sim
+**/model/*.res
+**/model/*.mdl
+**/model/*.fil
+**/model/*.[0-9][0-9][0-9]
+
 # ---------- SolidWorks ----------
 ~$*
 *.SLDBAK
