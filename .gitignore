@@ -42,8 +42,9 @@ venv/
 *.abt
 
 # ---------- Abaqus ----------
-# Keep the .cae, plus .jnl (replays the model) and .inp (can be a hand-written source deck).
+# Keep the .cae and .jnl (replays the model). Models are built in CAE, so .inp is generated.
 # Everything else is solver output or session state.
+*.inp
 *.odb
 *.odb_f
 *.msg
