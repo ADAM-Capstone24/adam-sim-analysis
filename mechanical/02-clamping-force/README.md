@@ -1,4 +1,4 @@
-# 02: Out-of-plane forces
+# 02: Clamping force
 
 **Domain:** mechanical
 **Tool(s):** Abaqus/CAE Learning Edition 2026
