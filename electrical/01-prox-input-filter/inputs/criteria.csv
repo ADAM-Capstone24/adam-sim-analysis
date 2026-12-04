@@ -10,6 +10,7 @@ mc_runs,500,1,,
 temp_span,10,K,assumption,lab temperature change between calibration and use
 sensor_span_V,10.7,V,measured (prox-sensor-test Final-Sweep-Bad-Driver-261115-185349),no-metal sensor output (~10 V datasheet max); ADS1220 read 15.68 V and is rescaled by 10.7/15.68 because the rig divider and AVDD were not verified; the largest V_IN the channel must read
 sensor_sat_datasheet,5.78,V,DW-AS-509-M12-309 typical curves,saturation level on the datasheet plot; curve is scaled by sensor_span_V / this
+resistor_tol_standard,1,%,assumption,standard 1 % thick-film divider option (comparison; the board uses 0.1 %)
 resistor_tcr,100e-6,1/K,assumption,1 % thick-film; divider tracking not assumed
 clamp_leak,5e-9,A,schematic sheet 7 (BAV199),per diode reverse leakage
 cal_error_max_mm,0.005,mm,ADAM requirement,prox measurement accuracy target

@@ -46,7 +46,7 @@ GAIN = R_BOT / (R_TOP + R_BOT)
 R_TH = R_TOP * R_BOT / (R_TOP + R_BOT)
 DIVIDER_SENS = 1 - GAIN  # dG/G per unit relative change of either resistor
 OPTIONS = {
-    "1 % thick film": (PARTS["R13"]["tol_pct"] / 100, CRIT["resistor_tcr"]),
+    "1 % thick film": (CRIT["resistor_tol_standard"] / 100, CRIT["resistor_tcr"]),
     "0.1 % thin film": (CRIT["resistor_tol_precision"] / 100, CRIT["resistor_tcr_precision"]),
 }
 
