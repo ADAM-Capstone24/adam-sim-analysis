@@ -16,7 +16,7 @@ Both use a worst-case sum. Two divider options: standard 1 % thick film and 0.1 
 
 Sensor curve: Steel FE360 (the standard rating target) digitized by eye from the
 DW-AS-509-M12-309 typical curves (inputs/prox_sensor_curve.csv, ~0.1 V reading accuracy),
-scaled from the plot's 5.78 V saturation to the 10.35 V measured on the real sensor.
+scaled from the plot's 5.78 V saturation to the 10.7 V measured on the real sensor.
 ADC settings: normal mode, 20 SPS, gain 1, PGA bypassed (AINN sits at AVSS).
 """
 import sys

@@ -7,20 +7,24 @@
 
 ## Goal
 Check the inductive-proximity sensor channel on the ADAM Calibration Board V2 (schematic sheets
-4 and 7). The chain is 7.5k/1.8k divider → 1 kΩ Rs → Ccm/Cdiff → ADS1220. This study checks:
+4 and 7). The chain is 7.5k/1.8k divider → Rs (1 kΩ on the + leg, 2.43 kΩ on the − leg) →
+Ccm/Cdiff → ADS1220. This study checks:
 
-1. **Anti-aliasing (sim 1):** attenuation at the ADS1220 modulator frequency (256 kHz) is
+1. **Anti-aliasing:** attenuation at the ADS1220 modulator frequency (256 kHz) is
    **≥ 50 dB** across component tolerances.
-2. **CM-to-DM conversion (sim 1):** a 10 mV common-mode disturbance between the sensor return
+2. **CM-to-DM conversion:** a 10 mV common-mode disturbance between the sensor return
    and ADC ground converts to less differential signal than the ADC noise (3.89 µVrms).
    That puts the limit at **≤ −68.2 dB**. It is checked at 60 Hz, where the ADC's 20 SPS
    50/60 Hz notch gets credit, and at 400 kHz, the buck frequency, where the analog filter
    gets no help.
-3. **Settling (sim 2):** time to settle after a 0 → 10 V sensor step (informational).
-4. **DC error budget (analysis 11):** error in µm of target distance along the sensor's
+3. **Settling:** time to settle after a 0 → 10 V sensor step, for the filter alone and with
+   the sensor modeled as a first-order lag (informational).
+4. **DC error budget:** error in µm of target distance along the sensor's
    output curve, before and after a two-point calibration. The requirement is
-   **≤ 5 µm after calibration**. Also checks that the sensor's measured 10.35 V saturation
+   **≤ 5 µm after calibration**. Also checks that the sensor's 10.7 V no-metal output
    fits in the ADC range.
+5. **Re-homing:** latency, dip-minimum repeatability and CM-to-DM conversion against the
+   ADS1220 data rate, for X/Y re-homing on a moving sweep (see below).
 
 ## Setup
 - Model files:
@@ -29,7 +33,7 @@ Check the inductive-proximity sensor channel on the ADAM Calibration Board V2 (s
     [`shared/board/adam_cal_v2.csv`](../../shared/board/adam_cal_v2.csv).
   - [`model/ac_mc.cir`](model/ac_mc.cir): two copies of the channel, one driven
     differentially and one by a ground offset.
-  - [`model/step.cir`](model/step.cir): 0 → 10 V step.
+  - [`model/step.cir`](model/step.cir): 0 → 10 V step through a first-order sensor lag.
 - Monte Carlo: 500 runs, each part uniform within its tolerance. That is ±1 % for the
   divider, ±0.1 % for Rs (precision), and ±2 % for Ccm and Cdiff (precision caps).
 - ADC settings for the noise and error terms: normal mode, 20 SPS, gain 1, **PGA bypassed**.
@@ -37,32 +41,50 @@ Check the inductive-proximity sensor channel on the ADAM Calibration Board V2 (s
   table and page references are in [`inputs/ads1220.csv`](inputs/ads1220.csv).
 - Sensor curve: [`inputs/prox_sensor_curve.csv`](inputs/prox_sensor_curve.csv) is the Steel
   FE360 curve, digitized by eye (±0.1 V) from the DW-AS-509-M12-309 typical curves. FE360 is
-  the standard rating target. The curve is scaled by 10.35/5.78: the plot saturates at 5.78 V,
-  and the real sensor measured 10.35 V.
-- Criteria and assumptions: [`inputs/criteria.csv`](inputs/criteria.csv).
+  the standard rating target. The datasheet plot is for a variant whose output saturates at 5.78 V; the sensor in the logs
+  maps the same range to about 10.7 V, so the curve is scaled by 10.7/5.78 (1.85). FE360 has
+  not reached saturation by 6 mm (5.05 V, 9.35 V scaled); the curve is not extrapolated past
+  6 mm. The plot's second "4.00" x-axis label is a datasheet typo for 5.00.
+- Criteria and assumptions: [`inputs/criteria.csv`](inputs/criteria.csv). Re-homing inputs:
+  [`inputs/rehoming.csv`](inputs/rehoming.csv) (bench values) and
+  [`inputs/ads1220_filter.csv`](inputs/ads1220_filter.csv) (digital filter, read from the
+  datasheet plots).
 
 ## Assumptions
-- The sensor output is an ideal voltage source. The sensor return equals board GND at the connector.
+- The sensor output is a voltage source behind a first-order lag. Its 10–90 % rise is the
+  datasheet's 1 ms response time, so τ = 1 ms / ln 9 = 0.455 ms. The datasheet doesn't say how
+  it defines response time, so this is an assumption.
+- The sensor output has no source impedance. The sensor return equals board GND at the connector.
 - The ADS1220 inputs are modeled as 5 pF each. The input current (≤ 15 nA, read from the
   axis limits of datasheet Fig 6-21 to 6-24) and the BAV199 leakage (5 nA) only enter the
   error budget. The clamp diodes' ~2 pF is negligible next to 10 nF.
+- **The sensor's no-metal output is taken as 10.7 V.** The datasheet gives a ~10 V maximum
+  output, and `dip_analysis.py` and the STM32 channel (flat at 10.66 V) agree. The rig's
+  ADS1220 read 15.68 V, which a 0–10 V sensor can't output, so its absolute scale (3.231:1
+  divider, AVDD assumed 5.0 V) is suspect. Its shape is still used: every ADS1220 voltage
+  (dip 10.18 V, curvature, fit residual) is rescaled by 10.7/15.68. Measure the no-metal output
+  with a DMM, and the rig divider and AVDD, to confirm.
 - The noise tables were measured at AVDD = 3.3 V. This board runs the prox ADC at 5 V.
 - **The real sensor's curve has the same shape as the datasheet's FE360 curve, scaled to its
-  measured 10.35 V saturation.** The sweep data (device-monitor-261115-185349) shows the scale
+  10.7 V no-metal output.** The sweep data (prox-sensor-test
+  Final-Sweep-Bad-Driver-261115-185349, ADS1220 channel) shows the scale
   but not the distance axis, because steps/mm is not in hand. The closest point in the sweep,
-  6.7 V, maps to about 3.9 mm on the scaled curve. **The target is H2 tool steel.** It is
+  6.95 V (rescaled), maps to about 3.9 mm on the scaled curve. **The target is H2 tool steel.** It is
   ferromagnetic like FE360, so the FE360 curve is the right stand-in. Non-ferrous targets would
   change the slope a lot; copper and aluminium saturate by 2.2 mm.
 - Divider resistors are either the standard 1 % thick film at 100 ppm/K, or the 0.1 %
   precision option at 25 ppm/K (typical thin film, assumed). Neither assumes tracking. The lab
   temperature changes by ±10 K between calibration and use.
+- The AC Monte Carlo varies each part uniformly within its board-CSV tolerance: R13/R14 at 1 %,
+  R25/R26 at 0.1 %, C28/C29/C32 at 2 %. The 0.1 % divider option is only in the DC budget.
 
 ## How to reproduce
 From the repo root with the venv active and ngspice installed (see the top-level README):
 
 ```powershell
-python electrical/01-prox-input-filter/scripts/run_sims.py      # sims 1 + 2, ~1 min
-python electrical/01-prox-input-filter/scripts/error_budget.py  # analysis 11
+python electrical/01-prox-input-filter/scripts/run_sims.py      # AC and step sims, ~1 min
+python electrical/01-prox-input-filter/scripts/error_budget.py  # DC error budget
+python electrical/01-prox-input-filter/scripts/rehoming.py      # re-homing vs data rate
 ```
 
 Each script prints a pass/fail table and writes it to `results/summary_*.csv` (not committed).
@@ -73,40 +95,45 @@ Each exits non-zero if any criterion fails.
 
 | Criterion | Result | Limit | |
 |---|---|---|---|
-| DM −3 dB corner (nominal / MC range) | 435 Hz / 426–445 Hz | n/a | info |
+| DM −3 dB corner (nominal / MC range) | 310 Hz / 304–317 Hz | n/a | info |
 | Attenuation at 256 kHz, MC worst | 58.0 dB | ≥ 50 dB | **PASS** |
-| CM-to-DM at 400 kHz, nominal / MC worst | −59.0 / −58.5 dB | ≤ −68.2 dB | **FAIL** |
-| CM-to-DM at 60 Hz, analog only / with 20 SPS notch | −44.9 / −134.9 dB | ≤ −68.2 dB | **PASS** |
-| Settling to 0.1 % / 16 bit | 2.53 / 4.06 ms | n/a | info |
+| CM-to-DM at 400 kHz, nominal / MC worst | −103.3 / −88.3 dB | ≤ −68.2 dB | **PASS** |
+| CM-to-DM at 60 Hz, analog only (nominal / MC worst) | −81.9 / −66.9 dB | n/a | info |
+| CM-to-DM at 60 Hz with 20 SPS notch, MC worst | −156.9 dB | ≤ −68.2 dB | **PASS** |
+| Settling to 0.1 % / 16 bit, filter only | 3.54 / 5.69 ms | n/a | info |
+| Settling to 0.1 % / 16 bit, sensor lag + filter | 4.48 / 6.71 ms | n/a | info |
 
-The corner is 435 Hz, not the 461 Hz hand calc. The hand calc ignores the two Ccm, which add
-Ccm/2 = 5 nF in parallel with Cdiff. Settling is slower than the sensor's 1 ms response.
-That is fine for static calibration, but it would limit a dynamic measurement.
+The dashed curves show the original R26 = 1 kΩ. With it the corner was 435 Hz, settling to
+0.1 % took 2.53 ms, and CM-to-DM at 400 kHz was −59.0 dB nominal. That **failed** the −68.2 dB
+limit by about 10 dB.
 
-**The CM conversion comes from the circuit's asymmetry, not from part tolerances.** The divider
-puts R13‖R14 = 1.45 kΩ in series with the + leg only. Moving each part to its tolerance limit
-shifts the 400 kHz conversion by less than 1 dB, so tighter Ccm matching would not help.
-Balancing the − leg would: **R26 = 2.43 kΩ** (Rs + R13‖R14) gives −103 dB at 400 kHz and
-−82 dB at 60 Hz. The costs are a 310 Hz corner and 3.5 ms settling to 0.1 %. The dashed curves
-in the figure show this variant.
+**The CM conversion came from the circuit's asymmetry, not from part tolerances.** The divider
+puts R13‖R14 = 1.45 kΩ in series with the + leg only. With R26 = 1 kΩ, moving each part to its
+tolerance limit shifted the 400 kHz conversion by less than 1 dB, so tighter Ccm matching would
+not have helped. **R26 = R28 = 2.43 kΩ** (≈ Rs + R13‖R14 = 2.45 kΩ; a standard E96 value,
+which the 0.1 % thin-film series comes in) balances the legs. Now that the legs match, the
+tolerances do set the result: the MC worst case is 15 dB worse than nominal, but still has
+20 dB of margin at 400 kHz. The costs are the lower 310 Hz corner and 1 ms more settling.
 
-The FAIL is against the analog filter alone. In practice the ADS1220 digital filter adds
-rejection at 400 kHz. 400 kHz is 112 kHz from the nearest multiple of f_mod, far outside the
-13 Hz bandwidth at 20 SPS, so it does not alias near DC. The datasheet does not give a figure
-that rejection could be credited from, though. Conversion also peaks near −28 dB around
-1–3 kHz. The 20 SPS filter rejects that band, but it would show up at higher data rates.
+The ADS1220 digital filter would add rejection at 400 kHz on top of this, because 400 kHz is
+112 kHz from the nearest multiple of f_mod. The datasheet gives no figure to credit, so the
+check uses the analog filter alone.
 
 ![](results/figures/prox_filter_step.png)
+
+The sensor lag adds about 1 ms to settling, roughly its own 10–90 % rise time. Together they
+settle to 0.1 % in 4.5 ms. That is fine for static calibration. On a moving sweep it shows up
+as delay, which the re-homing section accounts for.
 
 ![](results/figures/prox_error_vs_distance.png)
 
 | Error budget, worst-case sum | 1 % thick film | 0.1 % thin film | Limit |
 |---|---|---|---|
-| Uncalibrated, steepest point (1.8 mm, 2.5 V/mm) | 16.1 µm | 3.8 µm | info |
-| After calibration, steepest point | 1.95 µm **PASS** | 0.93 µm **PASS** | ≤ 5 µm |
-| After calibration, measured dip (6.7 V, ~3.9 mm, 1.9 V/mm) | **7.4 µm FAIL** | 3.1 µm **PASS** | ≤ 5 µm |
+| Uncalibrated, steepest point (1.8 mm, 2.6 V/mm) | 16.1 µm | 3.8 µm | info |
+| After calibration, steepest point | 1.95 µm **PASS** | 0.92 µm **PASS** | ≤ 5 µm |
+| After calibration, measured dip (6.95 V, ~3.9 mm, 1.9 V/mm) | **7.5 µm FAIL** | 3.1 µm **PASS** | ≤ 5 µm |
 | Distance range meeting 5 µm after calibration | 0–3.4 mm | 0–4.7 mm | info |
-| Max V_IN inside ADC range (worst-case divider and reference) | 10.40 V **PASS** | 10.55 V **PASS** | ≥ 10.35 V |
+| Max V_IN inside ADC range (worst-case divider and reference) | **10.40 V FAIL** | **10.55 V FAIL** | ≥ 10.7 V |
 
 ![](results/figures/prox_error_budget.png)
 
@@ -115,24 +142,113 @@ steepest, and grows quickly as it flattens toward saturation. After calibration,
 untracked resistor drift is the largest term. The ADC's own terms stay under about 1 µm at the
 steepest point, led by reference drift.
 
-**Headroom is tight with 1 % resistors.** The measured 10.35 V saturation is only 0.5 % below
-the worst-case ADC clipping point of 10.40 V. A unit that saturates a little higher, or runs
-warm, could clip. With 0.1 % resistors the clipping point is 10.55 V.
+**The ADC clips just below the sensor's output.** With the 7.5k/1.8k divider and the 2.048 V
+internal reference, the worst-case channel clips at 10.40 V (1 %) or 10.55 V (0.1 %). The
+sensor reads about 10.7 V with no metal, so the top 0.15–0.3 V is lost. The dip itself
+(6.95 V) reads, so the calibration error numbers hold, but the no-metal level is clipped.
+**The divider needs a slightly lower ratio.** For example, R13 = 8.2 kΩ with R14 = 1.8 kΩ clips
+near 11.2 V. That changes R13‖R14, so R26/R28 would have to follow (≈ 2.48 kΩ, E96 2.49 kΩ)
+and the sims be rerun. Error in µm stays about the same, because
+every term scales with full scale.
+
+## Use for X/Y toolhead re-homing
+A second use for this channel: after a toolhead or workpiece change, the Duet sweeps the tool
+past the sensor. On pass 1 the STM32 records the dip. On pass 2 it signals the Duet (GPIO,
+active low) when the tool is at the dip minimum. The result is a lateral position, measured
+relative to the last calibration, while the tool is moving. Most of the DC error budget above
+cancels, because both passes happen within seconds on the same hardware. What matters is:
+
+- **Latency bias, Δx = v · τ.** τ is the sensor lag (0.455 ms), the RC filter (0.51 ms group
+  delay, from SPICE) and one ADS1220 data period. The constant part cancels between forward and
+  reverse passes. Sample-phase jitter of up to one data period (rms T/√12) does not.
+- **Repeatability of the minimum.** The slope is zero at the minimum, so a trigger on
+  "V = stored minimum" is set off by noise and gives an error of roughly √(2σ_V/k), where k is
+  the curvature. A parabola fitted to the bottom of the dip averages many samples instead.
+- **CM-to-DM without the 50/60 Hz notch.** Above 20 SPS the notch is gone, and between its
+  nulls the digital filter's sidelobes only reach −7 to −11 dB (datasheet Fig 8-19 to 8-22).
+  The check gives no digital credit below the first null and the worst plotted sidelobe above
+  it. The limit is the ADC noise at that data rate.
+
+The bench inputs come from one log, Final-Sweep-Bad-Driver-261115-185349 (ADS1220 at
+1 kSPS, no input filter, 50 steps/s), in [`inputs/rehoming.csv`](inputs/rehoming.csv):
+
+- k = 1.11 mV/step² (parabola within 15 steps of the minimum) and dip depth = 3.75 V
+  (10.7 V down to 6.95 V), from the ADS1220 channel rescaled by 10.7/15.68. The STM32 channel
+  is not used: it clips at 10.66 V.
+- **The log has no dwells,** so there is no stationary noise. The bench noise is the 34 mV rms
+  residual of the parabola fit. That includes step ringing, so it is an upper bound.
+- The speed is 50 steps/s (1.25 mm/s, `STEPPER_MAX_SPEED` in `RigConfig.h`), read from
+  position vs time. Steps convert to µm with a 5 mm lead screw at 200 full steps/rev:
+  25 µm/step.
+
+ADC noise is datasheet Table 7-3 (gain 1, PGA disabled), in
+[`inputs/ads1220_noise.csv`](inputs/ads1220_noise.csv). It stops at 1000 SPS, the highest
+normal-mode rate.
+
+**The step count is commanded, not measured.** The rig drives the stepper open loop, full
+step, through an L298N in voltage mode. Missed steps are not seen, and a full step at low
+speed rings around its target. So k and every bench number in µm carry that error. The
+Final-Sweep log was also taken with a driver that was known to misbehave.
+
+![](results/figures/prox_rehoming.png)
+
+| Data rate | Latency | Bias at 1.25 mm/s | Threshold trigger, ADC noise | Fit + jitter at 1.25 mm/s, ADC noise |
+|---|---|---|---|---|
+| 20 SPS | 51.0 ms | 64 µm | 4.8 µm | 18 µm |
+| 45 SPS | 23.2 ms | 29 µm | 6.4 µm | 8.0 µm |
+| 90 SPS | 12.1 ms | 15 µm | 7.0 µm | 4.0 µm |
+| 175 SPS | 6.7 ms | 8.4 µm | 8.7 µm | 2.1 µm |
+| 330 SPS | 4.0 ms | 5.0 µm | 10 µm | 1.1 µm |
+| 600 SPS | 2.6 ms | 3.3 µm | 12 µm | 0.60 µm |
+| 1000 SPS | 2.0 ms | 2.5 µm | 15 µm | 0.36 µm |
+
+Bias and jitter scale with sweep speed; the fit term scales with its square root.
+
+| Data rate | CM-to-DM worst, incl. digital filter (at) | 60 Hz, no notch | Limit (ADC noise / 10 mV) | R26 = 1 kΩ (before) |
+|---|---|---|---|---|
+| 330 SPS | −70.3 dB (331 Hz) **PASS** | −81.9 dB **PASS** | ≤ −54.8 dB | −32.4 dB |
+| 600 SPS | −68.6 dB (603 Hz) **PASS** | −81.9 dB **PASS** | ≤ −51.9 dB | −29.9 dB |
+| 1000 SPS | −68.0 dB (1.0 kHz) **PASS** | −81.9 dB **PASS** | ≤ −48.4 dB | −28.8 dB |
+
+- **Below about 100 SPS, timing dominates.** Jitter alone is 18 µm rms at 20 SPS and
+  1.25 mm/s. From 330 SPS up, the fitted minimum repeats to about 1 µm.
+- **A threshold trigger gets worse as the data rate rises,** because it uses one noisy sample
+  at the flat bottom of the dip. The fit gets better, because it averages more samples.
+- **With R26 = 2.43 kΩ the channel passes at every data rate by 15–20 dB.** With the original
+  1 kΩ it would have failed by about 20 dB at every rate above 20 SPS.
+- **Keep the differential RC filter.** The digital filter's response repeats around f_mod
+  (256 kHz), and the RC is the only anti-aliasing protection there. Its 0.5 ms delay is about the
+  same as the sensor's and small next to the ADC's data period.
+- **Even at the 34 mV bench noise, a parabola fit predicts 0.8 µm at 1 kSPS.** The same log
+  shows 60 µm (2.4 steps) of scatter between sweeps (`dip_analysis.py`, forward passes). So
+  the scatter does not come from voltage noise. It is mechanical: missed steps, ringing or the
+  L298N drive. A threshold trigger at the bench noise would add 195 µm on its own.
+- In the same log the STM32's 12-bit ADC finds the minimum within 0.08 steps (2 µm) of the
+  ADS1220. Its voltages clip at 10.66 V, but a vertex position doesn't depend on scale, so the ADC
+  channel is not what limits position on the rig.
 
 ## Conclusions
+- **The schematic must be updated to match this study: R26 = R28 = 2.43 kΩ, 0.1 %** (were
+  1 kΩ). Every CM-to-DM PASS above depends on it, at 20 SPS and at the re-homing data rates.
+  The board CSV already carries the new value. If a different value goes on the board, set it
+  in [`shared/board/adam_cal_v2.csv`](../../shared/board/adam_cal_v2.csv) and rerun the sims.
+  Confirm on hardware by measuring with the buck running.
+- **The ADC range fails narrowly: the channel clips at 10.4–10.55 V, and the sensor outputs
+  about 10.7 V with no metal.** Change the R13/R14 (and R15/R16) divider ratio, then set R26/R28 to the new
+  Rs + R13‖R14 and rerun the sims.
 - Anti-aliasing passes with 8 dB of margin across tolerances.
-- CM rejection at the buck frequency fails the analog-only criterion by about 10 dB, because the
-  source impedance is unbalanced. **Recommended fix:** set R26 and R28 to 2.43 kΩ, and confirm
-  on hardware by measuring with the buck running.
 - **5 µm is met at 0–3.4 mm with 1 % divider resistors, or 0–4.7 mm with 0.1 % thin film.**
   The recorded sweep's closest point (~3.9 mm) falls outside the 1 % range. Use 0.1 %,
-  ≤ 25 ppm/K resistors for R13–R16. That also fixes the 0.5 % ADC headroom at the sensor's
-  10.35 V saturation.
+  ≤ 25 ppm/K resistors for R13–R16.
 - Run measurements as close to the target as the setup allows (the steepest part of the
   curve, near 1.5–2 mm), and keep away from saturation.
+- For re-homing, run the ADS1220 at 330 SPS or faster, keep the RC filter, find the minimum
+  with a parabola fit rather than a threshold, and average forward and reverse passes to
+  cancel the latency bias. Signal the Duet on GPIO rather than UART.
 - Next steps:
-  - Get steps/mm for the sweep rig, so the measured flank (about 27.6 mV/step) can replace
-    the scaled datasheet curve.
-  - The repeatability plot shows the fitted minimum shifting about 5 steps over sweeps 3–5,
-    and the ADS1220 and the STM32 ADC agree on the shift. So the shift comes from the sensor
-    or the mechanics, not the ADC channel.
+  - Measure the dip curvature on the real machine (Duet, closed-loop or microstepped axis),
+    so k and the scatter no longer depend on the open-loop L298N step count.
+  - Log a stationary dwell with the board's RC filter fitted, to get a real noise figure in
+    place of the 50 mV fit residual.
+  - Find the mechanical source of the 60 µm scatter on the rig. The fitted minimum shifts about 5 steps
+    over sweeps 3–5, and the ADS1220 and the STM32 ADC agree on the shift.

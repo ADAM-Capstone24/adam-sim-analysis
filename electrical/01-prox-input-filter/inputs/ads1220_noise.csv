@@ -1,0 +1,8 @@
+data_rate,noise_rms,noise_pp,source,note
+20,3.89e-6,13.43e-6,ADS1220 SBAS501D Table 7-3 p17,normal mode gain 1 PGA disabled; AVDD 3.3 V internal 2.048 V ref
+45,6.97e-6,31.98e-6,ADS1220 SBAS501D Table 7-3 p17,same conditions
+90,8.50e-6,42.48e-6,ADS1220 SBAS501D Table 7-3 p17,same conditions
+175,12.99e-6,65.92e-6,ADS1220 SBAS501D Table 7-3 p17,same conditions
+330,18.18e-6,94.24e-6,ADS1220 SBAS501D Table 7-3 p17,same conditions
+600,25.29e-6,138.67e-6,ADS1220 SBAS501D Table 7-3 p17,same conditions
+1000,38.04e-6,260.50e-6,ADS1220 SBAS501D Table 7-3 p17,same conditions; highest normal-mode rate

@@ -1,0 +1,7 @@
+name,value,unit,source,note
+k_curv,1.11e-3,V/step^2,prox-sensor-test Final-Sweep-Bad-Driver-261115-185349 (ADS1220 channel),ADS1220 1.62e-3 rescaled by 10.7/15.68; dip curvature at the sensor; parabola within 15 steps of the minimum
+dip_depth,3.75,V,prox-sensor-test Final-Sweep-Bad-Driver (ADS1220 channel),no-metal 10.7 V minus 6.95 V dip minimum (ADS1220 rescaled by 10.7/15.68)
+fit_frac,0.3,1,prox-sensor-test dip_analysis.py,parabola is fitted to the bottom 30 % of the dip depth
+noise_bench,33.9e-3,V,prox-sensor-test Final-Sweep-Bad-Driver (ADS1220 channel),rms residual of the parabola fit (49.7 mV ADS1220 rescaled by 10.7/15.68); includes step ringing so it is an upper bound; the log has no dwells
+speed,50,steps/s,prox-sensor-test RigConfig.h STEPPER_MAX_SPEED,Final-Sweep log (position vs time)
+mm_per_step,0.025,mm,rig: 5 mm lead screw / 200 full steps per rev,commanded steps; open-loop L298N drive so missed steps are not seen

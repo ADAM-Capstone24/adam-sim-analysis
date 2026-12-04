@@ -3,17 +3,17 @@ atten_fmod_min,50,dB,study requirement,anti-alias attenuation at f_mod
 f_buck,400000,Hz,schematic sheet 2,LMR51606 switching frequency
 f_line,60,Hz,,mains
 v_cm,0.01,V,assumption,peak ground disturbance between sensor return and ADC ground; buck ripple is ~9 mV pk-pk
-sensor_response,1e-3,s,schematic sheet 4,DW-AS-509-M12-309 response time
+sensor_response,1e-3,s,schematic sheet 4,DW-AS-509-M12-309 response time; modeled as the 10-90 % rise of a first-order lag (assumption)
 settle_frac_cal,1e-3,1,study requirement,0.1 % settling for static calibration
 settle_bits,16,bits,study requirement,
 mc_runs,500,1,,
 temp_span,10,K,assumption,lab temperature change between calibration and use
-sensor_span_V,10.35,V,measured (device-monitor-261115-185349),sensor saturation output; the largest V_IN the channel must read
+sensor_span_V,10.7,V,measured (prox-sensor-test Final-Sweep-Bad-Driver-261115-185349),no-metal sensor output (~10 V datasheet max); ADS1220 read 15.68 V and is rescaled by 10.7/15.68 because the rig divider and AVDD were not verified; the largest V_IN the channel must read
 sensor_sat_datasheet,5.78,V,DW-AS-509-M12-309 typical curves,saturation level on the datasheet plot; curve is scaled by sensor_span_V / this
 resistor_tcr,100e-6,1/K,assumption,1 % thick-film; divider tracking not assumed
 clamp_leak,5e-9,A,schematic sheet 7 (BAV199),per diode reverse leakage
 cal_error_max_mm,0.005,mm,ADAM requirement,prox measurement accuracy target
 resistor_tol_precision,0.1,%,ADAM tolerance guidance,precision resistor option for R13-R16
 resistor_tcr_precision,25e-6,1/K,assumption,typical 0.1 % thin-film TCR
-r26_balanced,2430,ohm,proposal (study 01),R26 = Rs + R13||R14 balances the source impedance of the two legs
-measured_dip_V,6.7,V,measured (device-monitor-261115-185349),closest-approach sensor voltage in the recorded sweeps
+r26_original,1000,ohm,schematic before study 01,R26 before balancing; kept to show what the fix buys
+measured_dip_V,6.95,V,measured (prox-sensor-test Final-Sweep-Bad-Driver-261115-185349),closest-approach sensor voltage; ADS1220 10.18 V rescaled by 10.7/15.68

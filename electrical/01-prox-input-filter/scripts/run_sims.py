@@ -66,13 +66,13 @@ def settling_time(t, v, t_step, frac):
     return t[np.nonzero(outside)[0][-1]] - t_step
 
 
-def plot_ac(f, h_dm, h_cm, mc, h_dm_fix, h_cm_fix):
+def plot_ac(f, h_dm, h_cm, mc, h_dm_old, h_cm_old):
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7, 7), sharex=True)
     rel = db(h_dm) - db(h_dm[0])
     mc_rel = np.array([db(h) - db(h[0]) for _, h, _ in mc])
     ax1.fill_between(f, mc_rel.min(axis=0), mc_rel.max(axis=0), alpha=0.3, label="MC envelope")
     ax1.semilogx(f, rel, label="nominal")
-    ax1.semilogx(f, db(h_dm_fix) - db(h_dm_fix[0]), "--", label="proposed R26")
+    ax1.semilogx(f, db(h_dm_old) - db(h_dm_old[0]), "--", label="R26 = 1 kΩ (before)")
     ax1.axvline(ADS["f_mod"], ls="--", c="k", lw=0.8)
     ax1.text(ADS["f_mod"], -10, " f_mod", fontsize=9)
     ax1.set_ylabel("DM gain rel. DC [dB]")
@@ -82,7 +82,7 @@ def plot_ac(f, h_dm, h_cm, mc, h_dm_fix, h_cm_fix):
     mc_cm = np.array([db(h) for _, _, h in mc])
     ax2.fill_between(f, mc_cm.min(axis=0), mc_cm.max(axis=0), alpha=0.3, label="MC envelope")
     ax2.semilogx(f, db(h_cm), label="nominal")
-    ax2.semilogx(f, db(h_cm_fix), "--", label="proposed R26")
+    ax2.semilogx(f, db(h_cm_old), "--", label="R26 = 1 kΩ (before)")
     limit_db = 20 * np.log10(ADS["noise_rms"] / CRIT["v_cm"])
     ax2.axhline(limit_db, ls="--", c="r", lw=0.8, label="noise floor / v_cm")
     for f0 in (CRIT["f_line"], CRIT["f_buck"]):
@@ -93,18 +93,25 @@ def plot_ac(f, h_dm, h_cm, mc, h_dm_fix, h_cm_fix):
     save_figure(fig, P["figures"] / "prox_filter_ac")
 
 
-def plot_step(t, v, t_step, t_cal, t_16):
+def plot_step(ideal, sensor, t_step, settle):
     fig, ax = plt.subplots()
-    t_ms = (t - t_step) * 1e3
-    ax.plot(t_ms, v)
-    ax.axvline(t_cal * 1e3, ls="--", c="k", lw=0.8, label=f"0.1 %: {t_cal * 1e3:.2f} ms")
-    ax.axvline(t_16 * 1e3, ls=":", c="k", lw=0.8, label=f"16 bit: {t_16 * 1e3:.2f} ms")
-    ax.axvline(CRIT["sensor_response"] * 1e3, ls="-.", c="r", lw=0.8, label="sensor response")
-    ax.set_xlim(-0.5, 8)
-    ax.set_xlabel("Time after 0 to 10 V step [ms]")
+    for (t, v), label in ((ideal, "filter only (ideal step)"), (sensor, "sensor lag + filter")):
+        ax.plot((t - t_step) * 1e3, v, label=label)
+    styles = {"0.1 %": "--", "16 bit": ":"}
+    for (label, case), t_settle in settle.items():
+        if case == "sensor":
+            ax.axvline(t_settle * 1e3, ls=styles[label], c="C1", lw=0.8,
+                       label=f"{label}, with sensor: {t_settle * 1e3:.2f} ms")
+    ax.set_xlim(-0.5, 10)
+    ax.set_xlabel("Time after 0 to 10 V sensor step [ms]")
     ax.set_ylabel("ADC differential input [V]")
-    ax.legend()
+    ax.legend(fontsize=9)
     save_figure(fig, P["figures"] / "prox_filter_step")
+
+
+def sensor_tau():
+    """First-order time constant whose 10-90 % rise equals the datasheet response time."""
+    return CRIT["sensor_response"] / np.log(9)
 
 
 def step_response(out, params, name):
@@ -130,19 +137,25 @@ def main():
         "corner_lo": min(m["corner"] for m in mc_metrics),
         "corner_hi": max(m["corner"] for m in mc_metrics),
     }
-    fix = {"R26": CRIT["r26_balanced"]}
-    _, h_dm_fix, h_cm_fix = ac_responses(run_ngspice(P["model"] / "ac_mc.cir", out, params=fix,
-                                                     name="ac_mc_fix"))
-    proposed = ac_metrics(f, h_dm_fix, h_cm_fix)
-    plot_ac(f, h_dm, h_cm, mc, h_dm_fix, h_cm_fix)
+    old = {"R26": CRIT["r26_original"]}
+    _, h_dm_old, h_cm_old = ac_responses(run_ngspice(P["model"] / "ac_mc.cir", out, params=old,
+                                                     name="ac_mc_old"))
+    before = ac_metrics(f, h_dm_old, h_cm_old)
+    plot_ac(f, h_dm, h_cm, mc, h_dm_old, h_cm_old)
 
-    t, v = step_response(out, {}, "step")
+    ideal = {"tau_sensor": 1e-9}
+    lagged = {"tau_sensor": sensor_tau()}
+    t, v = step_response(out, ideal, "step")
+    t_lag, v_lag = step_response(out, lagged, "step_sensor")
     t_step = 100e-6
-    t_cal = settling_time(t, v, t_step, CRIT["settle_frac_cal"])
-    t_16 = settling_time(t, v, t_step, 2.0 ** -CRIT["settle_bits"])
-    plot_step(t, v, t_step, t_cal, t_16)
-    t_fix, v_fix = step_response(out, fix, "step_fix")
-    t_cal_fix = settling_time(t_fix, v_fix, t_step, CRIT["settle_frac_cal"])
+    fracs = {"0.1 %": CRIT["settle_frac_cal"], "16 bit": 2.0 ** -CRIT["settle_bits"]}
+    settle = {}
+    for label, frac in fracs.items():
+        settle[(label, "ideal")] = settling_time(t, v, t_step, frac)
+        settle[(label, "sensor")] = settling_time(t_lag, v_lag, t_step, frac)
+    plot_step((t, v), (t_lag, v_lag), t_step, settle)
+    t_old, v_old = step_response(out, {**old, **ideal}, "step_old")
+    t_cal_old = settling_time(t_old, v_old, t_step, CRIT["settle_frac_cal"])
 
     # CM conversion limit: a v_cm disturbance must convert to less than the ADC rms noise.
     cm_limit = 20 * np.log10(ADS["noise_rms"] / CRIT["v_cm"])
@@ -158,13 +171,16 @@ def main():
         check("CM-to-DM at 60 Hz, analog only, MC worst", worst["cm_line"], "dB"),
         check("CM-to-DM at 60 Hz incl. 20 SPS notch, MC worst",
               worst["cm_line"] - ADS["nmrr_60Hz"], "dB", max=cm_limit),
-        check("Settling to 0.1 %", t_cal * 1e3, "ms"),
-        check("Settling to 16 bit", t_16 * 1e3, "ms"),
+        check("Settling to 0.1 %, filter only", settle[("0.1 %", "ideal")] * 1e3, "ms"),
+        check("Settling to 16 bit, filter only", settle[("16 bit", "ideal")] * 1e3, "ms"),
+        check("Settling to 0.1 %, sensor lag + filter", settle[("0.1 %", "sensor")] * 1e3, "ms"),
+        check("Settling to 16 bit, sensor lag + filter", settle[("16 bit", "sensor")] * 1e3,
+              "ms"),
         check("DC gain", v[-1] / 10, "V/V"),
-        check("Proposed R26: DM corner", proposed["corner"], "Hz"),
-        check("Proposed R26: CM-to-DM at buck freq", proposed["cm_buck"], "dB", max=cm_limit),
-        check("Proposed R26: CM-to-DM at 60 Hz, analog only", proposed["cm_line"], "dB"),
-        check("Proposed R26: settling to 0.1 %", t_cal_fix * 1e3, "ms"),
+        check("R26 = 1 kOhm (before): DM corner", before["corner"], "Hz"),
+        check("R26 = 1 kOhm (before): CM-to-DM at buck freq", before["cm_buck"], "dB"),
+        check("R26 = 1 kOhm (before): CM-to-DM at 60 Hz, analog only", before["cm_line"], "dB"),
+        check("R26 = 1 kOhm (before): settling to 0.1 %", t_cal_old * 1e3, "ms"),
     ]
     if not write_summary(rows, out / "summary_sims.csv"):
         sys.exit(1)
