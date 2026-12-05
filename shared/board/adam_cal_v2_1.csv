@@ -68,13 +68,13 @@ C23,4.7e-6,F,10,,,,,VDD decoupling,
 C24,100e-9,F,10,,,0603,,VDDA decoupling,
 C25,1e-6,F,10,,,0603,,VDDA decoupling,
 C26,10e-9,F,2,,,,,prox CH0 Ccm +,C0G
-C27,100e-9,F,2,,,,,prox CH0 Cdiff,precision cap
+C27,100e-9,F,5,,,,,prox CH0 Cdiff,X7R (JLC basic)
 C28,10e-9,F,2,,,,,prox CH0 Ccm -,C0G
 C29,10e-6,F,10,,,,,5VP filter,
 C30,100e-9,F,10,,,0603,,5VP decoupling,
 C31,100e-9,F,10,,,,,prox ADC DVDD decoupling,on +3V3
 C32,10e-9,F,2,,,,,prox CH1 Ccm +,C0G
-C33,100e-9,F,2,,,,,prox CH1 Cdiff,precision cap
+C33,100e-9,F,5,,,,,prox CH1 Cdiff,X7R (JLC basic)
 C34,10e-6,F,10,,,0805,,5VP filter,
 C35,10e-9,F,2,,,,,prox CH1 Ccm -,C0G
 L1,33e-6,H,20,,,SWPA4030S,,buck inductor,

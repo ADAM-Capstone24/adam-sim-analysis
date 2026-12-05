@@ -35,7 +35,11 @@ Ccm/Cdiff → ADS1220. This study checks:
     differentially and one by a ground offset.
   - [`model/step.cir`](model/step.cir): 0 → 10 V step through a first-order sensor lag.
 - Monte Carlo: 500 runs, each part uniform within its tolerance. That is ±0.1 % for the
-  divider, ±0.1 % for Rs (precision), and ±2 % for Ccm and Cdiff (precision caps).
+  divider, ±0.1 % for Rs (precision), and ±2 % for Ccm (C0G) and ±5 % for Cdiff (X7R, the only 100 nF
+  option JLC stocks).
+  X7R also drifts with temperature and DC bias (a few % over ±10 K at ≤ 2 V). That is not
+  modelled. Cdiff is shared by both legs, so it moves only the DM corner, not the DC gain or the
+  CM-to-DM balance.
 - ADC settings for the noise and error terms: normal mode, 20 SPS, gain 1, **PGA bypassed**.
   The bypass is required because AINN sits at AVSS (V_SENSE− is GND). Datasheet values with
   table and page references are in [`inputs/ads1220.csv`](inputs/ads1220.csv).
@@ -76,7 +80,7 @@ Ccm/Cdiff → ADS1220. This study checks:
   precision option at 25 ppm/K (typical thin film, assumed). Neither assumes tracking. The lab
   temperature changes by ±10 K between calibration and use.
 - The AC Monte Carlo varies each part uniformly within its board-CSV tolerance: R14/R15 and
-  R34/R36 at 0.1 %, C26/C28/C27 at 2 %. The 1 % divider column in the DC budget is a comparison
+  R34/R36 at 0.1 %, C26/C28 at 2 %, C27 at 5 %. The 1 % divider column in the DC budget is a comparison
   only (`resistor_tol_standard` in criteria.csv).
 
 ## How to reproduce
@@ -96,7 +100,7 @@ Each exits non-zero if any criterion fails.
 
 | Criterion | Result | Limit | |
 |---|---|---|---|
-| DM −3 dB corner (nominal / MC range) | 305 Hz / 299–311 Hz | n/a | info |
+| DM −3 dB corner (nominal / MC range) | 305 Hz / 291–321 Hz | n/a | info |
 | Attenuation at 256 kHz, MC worst | 58.1 dB | ≥ 50 dB | **PASS** |
 | CM-to-DM at 400 kHz, nominal / MC worst | −107.3 / −89.6 dB | ≤ −68.2 dB | **PASS** |
 | CM-to-DM at 60 Hz, analog only (nominal / MC worst) | −85.7 / −68.1 dB | n/a | info |
