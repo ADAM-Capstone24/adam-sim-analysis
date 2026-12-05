@@ -29,8 +29,8 @@ Ccm/Cdiff → ADS1220. This study checks:
 ## Setup
 - Model files:
   - [`model/prox_filter.inc`](model/prox_filter.inc): one channel (CH0) as a subcircuit. It
-    uses R13, R14, R25, R26, C28, C29 and C32 from
-    [`shared/board/adam_cal_v2.csv`](../../shared/board/adam_cal_v2.csv).
+    uses R14, R15, R34, R36, C26, C28 and C27 from
+    [`shared/board/adam_cal_v2_1.csv`](../../shared/board/adam_cal_v2_1.csv).
   - [`model/ac_mc.cir`](model/ac_mc.cir): two copies of the channel, one driven
     differentially and one by a ground offset.
   - [`model/step.cir`](model/step.cir): 0 → 10 V step through a first-order sensor lag.
@@ -75,8 +75,8 @@ Ccm/Cdiff → ADS1220. This study checks:
 - Divider resistors are either the standard 1 % thick film at 100 ppm/K, or the 0.1 %
   precision option at 25 ppm/K (typical thin film, assumed). Neither assumes tracking. The lab
   temperature changes by ±10 K between calibration and use.
-- The AC Monte Carlo varies each part uniformly within its board-CSV tolerance: R13/R14 and
-  R25/R26 at 0.1 %, C28/C29/C32 at 2 %. The 1 % divider column in the DC budget is a comparison
+- The AC Monte Carlo varies each part uniformly within its board-CSV tolerance: R14/R15 and
+  R34/R36 at 0.1 %, C26/C28/C27 at 2 %. The 1 % divider column in the DC budget is a comparison
   only (`resistor_tol_standard` in criteria.csv).
 
 ## How to reproduce
@@ -104,14 +104,14 @@ Each exits non-zero if any criterion fails.
 | Settling to 0.1 % / 16 bit, filter only | 3.60 / 5.78 ms | n/a | info |
 | Settling to 0.1 % / 16 bit, sensor lag + filter | 4.53 / 6.79 ms | n/a | info |
 
-The dashed curves show the original R26 = 1 kΩ. With it the corner was 432 Hz, settling to
+The dashed curves show the original R36 = 1 kΩ. With it the corner was 432 Hz, settling to
 0.1 % took 2.55 ms, and CM-to-DM at 400 kHz was −59.0 dB nominal. That **failed** the −68.2 dB
 limit by about 10 dB.
 
 **The CM conversion came from the circuit's asymmetry, not from part tolerances.** The divider
-puts R13‖R14 = 1.48 kΩ in series with the + leg only. With R26 = 1 kΩ, moving each part to its
+puts R14‖R15 = 1.48 kΩ in series with the + leg only. With R36 = 1 kΩ, moving each part to its
 tolerance limit shifted the 400 kHz conversion by less than 1 dB, so tighter Ccm matching would
-not have helped. **R26 = R28 = 2.49 kΩ** (≈ Rs + R13‖R14 = 2.48 kΩ; a standard E96 value,
+not have helped. **R36 = R39 = 2.49 kΩ** (≈ Rs + R14‖R15 = 2.48 kΩ; a standard E96 value,
 which the 0.1 % thin-film series comes in) balances the legs. Now that the legs match, the
 tolerances do set the result: the MC worst case is 18 dB worse than nominal, but still has
 21 dB of margin at 400 kHz. The costs are the lower 305 Hz corner and 1 ms more settling.
@@ -145,9 +145,9 @@ steepest point, led by reference drift.
 
 **The divider was changed so the ADC reads the full sensor output.** With the original
 7.5k/1.8k divider and the 2.048 V internal reference, the worst-case channel clipped at
-10.40 V (1 %) or 10.55 V (0.1 %), below the sensor's ~10.7 V no-metal output. R13 = R15 =
-8.2 kΩ with R14 = R16 = 1.8 kΩ clips at 11.34 V worst case with 0.1 % parts (6 % headroom).
-R26/R28 moved with R13‖R14 to 2.49 kΩ. Error in µm barely changed, because every term scales
+10.40 V (1 %) or 10.55 V (0.1 %), below the sensor's ~10.7 V no-metal output. R14 = R16 =
+8.2 kΩ with R15 = R17 = 1.8 kΩ clips at 11.34 V worst case with 0.1 % parts (6 % headroom).
+R36/R39 moved with R14‖R15 to 2.49 kΩ. Error in µm barely changed, because every term scales
 with full scale.
 
 ## Use for X/Y toolhead re-homing
@@ -203,7 +203,7 @@ Final-Sweep log was also taken with a driver that was known to misbehave.
 
 Bias and jitter scale with sweep speed; the fit term scales with its square root.
 
-| Data rate | CM-to-DM worst, incl. digital filter (at) | 60 Hz, no notch | Limit (ADC noise / 10 mV) | R26 = 1 kΩ (before) |
+| Data rate | CM-to-DM worst, incl. digital filter (at) | 60 Hz, no notch | Limit (ADC noise / 10 mV) | R36 = 1 kΩ (before) |
 |---|---|---|---|---|
 | 330 SPS | −74.1 dB (331 Hz) **PASS** | −85.7 dB **PASS** | ≤ −54.8 dB | −32.3 dB |
 | 600 SPS | −72.5 dB (603 Hz) **PASS** | −85.7 dB **PASS** | ≤ −51.9 dB | −29.8 dB |
@@ -213,7 +213,7 @@ Bias and jitter scale with sweep speed; the fit term scales with its square root
   1.25 mm/s. From 330 SPS up, the fitted minimum repeats to about 1 µm.
 - **A threshold trigger gets worse as the data rate rises,** because it uses one noisy sample
   at the flat bottom of the dip. The fit gets better, because it averages more samples.
-- **With R26 = 2.49 kΩ the channel passes at every data rate by 19–24 dB.** With the original
+- **With R36 = 2.49 kΩ the channel passes at every data rate by 19–24 dB.** With the original
   1 kΩ it would have failed by about 20 dB at every rate above 20 SPS.
 - **Keep the differential RC filter.** The digital filter's response repeats around f_mod
   (256 kHz), and the RC is the only anti-aliasing protection there. Its 0.5 ms delay is about the
@@ -227,13 +227,13 @@ Bias and jitter scale with sweep speed; the fit term scales with its square root
   channel is not what limits position on the rig.
 
 ## Conclusions
-- **The schematic must be updated to match this study** (the board CSV already carries these):
-  - **R13 = R15 = 8.2 kΩ, 0.1 %, ≤ 25 ppm/K** (were 7.5 kΩ, 1 %).
-  - **R14 = R16 = 1.8 kΩ, 0.1 %, ≤ 25 ppm/K** (were 1 %).
-  - **R26 = R28 = 2.49 kΩ, 0.1 %** (were 1 kΩ). R26/R28 must equal Rs + R13‖R14; change them
-    together with the divider. Every CM-to-DM PASS above depends on the R26/R28 balance, at 20 SPS and at the re-homing data rates.
+- **Schematic v2.1 carries these values** (and so does the board CSV):
+  - **R14 = R16 = 8.2 kΩ, 0.1 %, ≤ 25 ppm/K** (were 7.5 kΩ, 1 %).
+  - **R15 = R17 = 1.8 kΩ, 0.1 %, ≤ 25 ppm/K** (were 1 %).
+  - **R36 = R39 = 2.49 kΩ, 0.1 %** (were 1 kΩ). R36/R39 must equal Rs + R14‖R15; change them
+    together with the divider. Every CM-to-DM PASS above depends on the R36/R39 balance, at 20 SPS and at the re-homing data rates.
   If a different value goes on the board, set it
-  in [`shared/board/adam_cal_v2.csv`](../../shared/board/adam_cal_v2.csv) and rerun the sims.
+  in [`shared/board/adam_cal_v2_1.csv`](../../shared/board/adam_cal_v2_1.csv) and rerun the sims.
   Confirm on hardware by measuring with the buck running.
 - **The ADC range now passes:** the channel clips at 11.34 V worst case against the sensor's
   ~10.7 V no-metal output. Confirm that output with a DMM; the 8.2k divider depends on it.

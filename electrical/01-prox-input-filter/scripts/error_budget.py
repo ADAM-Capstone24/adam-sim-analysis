@@ -40,8 +40,8 @@ ADS = load_specs(P["inputs"] / "ads1220.csv")
 CRIT = load_specs(P["inputs"] / "criteria.csv")
 PARTS = load_parts()
 
-R_TOP, R_BOT = PARTS["R13"]["value"], PARTS["R14"]["value"]
-RS = PARTS["R25"]["value"]
+R_TOP, R_BOT = PARTS["R14"]["value"], PARTS["R15"]["value"]
+RS = PARTS["R34"]["value"]
 GAIN = R_BOT / (R_TOP + R_BOT)
 R_TH = R_TOP * R_BOT / (R_TOP + R_BOT)
 DIVIDER_SENS = 1 - GAIN  # dG/G per unit relative change of either resistor

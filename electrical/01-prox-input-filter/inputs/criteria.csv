@@ -14,7 +14,7 @@ resistor_tol_standard,1,%,assumption,standard 1 % thick-film divider option (com
 resistor_tcr,100e-6,1/K,assumption,1 % thick-film; divider tracking not assumed
 clamp_leak,5e-9,A,schematic sheet 7 (BAV199),per diode reverse leakage
 cal_error_max_mm,0.005,mm,ADAM requirement,prox measurement accuracy target
-resistor_tol_precision,0.1,%,ADAM tolerance guidance,precision resistor option for R13-R16
+resistor_tol_precision,0.1,%,ADAM tolerance guidance,precision resistor option for R14-R17
 resistor_tcr_precision,25e-6,1/K,assumption,typical 0.1 % thin-film TCR
-r26_original,1000,ohm,schematic before study 01,R26 before balancing; kept to show what the fix buys
+r36_original,1000,ohm,schematic before study 01,R36 before balancing; kept to show what the fix buys
 measured_dip_V,6.95,V,measured (prox-sensor-test Final-Sweep-Bad-Driver-261115-185349),closest-approach sensor voltage; ADS1220 10.18 V rescaled by 10.7/15.68

@@ -58,8 +58,8 @@ def load_filter_table():
 
 
 def divider_gain():
-    R13, R14 = PARTS["R13"]["value"], PARTS["R14"]["value"]
-    return (R13 + R14) / R14
+    R14, R15 = PARTS["R14"]["value"], PARTS["R15"]["value"]
+    return (R14 + R15) / R15
 
 
 def load_noise_table():
@@ -153,7 +153,7 @@ def main():
 
     f, h_dm, h_cm = ac_responses(run_ngspice(P["model"] / "ac_mc.cir", out, name="ac_rehoming"))
     _, _, h_cm_old = ac_responses(run_ngspice(P["model"] / "ac_mc.cir", out,
-                                              params={"R26": CRIT["r26_original"]},
+                                              params={"R36": CRIT["r36_original"]},
                                               name="ac_rehoming_old"))
     tau_rc = group_delay_dc(f, h_dm)
     tau_fixed = CRIT["sensor_response"] / np.log(9) + tau_rc
@@ -192,7 +192,7 @@ def main():
             check(f"{rate:.0f} SPS: CM-to-DM worst incl. digital filter", worst, "dB", max=limit),
             check(f"{rate:.0f} SPS: frequency of worst CM-to-DM", f_worst, "Hz"),
             check(f"{rate:.0f} SPS: CM-to-DM at 60 Hz (no notch)", cm_60_db, "dB", max=limit),
-            check(f"{rate:.0f} SPS: CM-to-DM worst, R26 = 1 kOhm (before)", worst_old, "dB"),
+            check(f"{rate:.0f} SPS: CM-to-DM worst, R36 = 1 kOhm (before)", worst_old, "dB"),
         ]
 
     rates = np.geomspace(NOISE_RATES[0], NOISE_RATES[-1], 50)

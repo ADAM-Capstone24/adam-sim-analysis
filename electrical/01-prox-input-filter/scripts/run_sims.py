@@ -24,7 +24,7 @@ P = study_paths(__file__)
 ADS = load_specs(P["inputs"] / "ads1220.csv")
 CRIT = load_specs(P["inputs"] / "criteria.csv")
 PARTS = load_parts()
-MC_PARTS = ("R13", "R14", "R25", "R26", "C28", "C29", "C32")
+MC_PARTS = ("R14", "R15", "R34", "R36", "C26", "C28", "C27")
 
 
 def db(x):
@@ -72,7 +72,7 @@ def plot_ac(f, h_dm, h_cm, mc, h_dm_old, h_cm_old):
     mc_rel = np.array([db(h) - db(h[0]) for _, h, _ in mc])
     ax1.fill_between(f, mc_rel.min(axis=0), mc_rel.max(axis=0), alpha=0.3, label="MC envelope")
     ax1.semilogx(f, rel, label="nominal")
-    ax1.semilogx(f, db(h_dm_old) - db(h_dm_old[0]), "--", label="R26 = 1 kΩ (before)")
+    ax1.semilogx(f, db(h_dm_old) - db(h_dm_old[0]), "--", label="R36 = 1 kΩ (before)")
     ax1.axvline(ADS["f_mod"], ls="--", c="k", lw=0.8)
     ax1.text(ADS["f_mod"], -10, " f_mod", fontsize=9)
     ax1.set_ylabel("DM gain rel. DC [dB]")
@@ -82,7 +82,7 @@ def plot_ac(f, h_dm, h_cm, mc, h_dm_old, h_cm_old):
     mc_cm = np.array([db(h) for _, _, h in mc])
     ax2.fill_between(f, mc_cm.min(axis=0), mc_cm.max(axis=0), alpha=0.3, label="MC envelope")
     ax2.semilogx(f, db(h_cm), label="nominal")
-    ax2.semilogx(f, db(h_cm_old), "--", label="R26 = 1 kΩ (before)")
+    ax2.semilogx(f, db(h_cm_old), "--", label="R36 = 1 kΩ (before)")
     limit_db = 20 * np.log10(ADS["noise_rms"] / CRIT["v_cm"])
     ax2.axhline(limit_db, ls="--", c="r", lw=0.8, label="noise floor / v_cm")
     for f0 in (CRIT["f_line"], CRIT["f_buck"]):
@@ -137,7 +137,7 @@ def main():
         "corner_lo": min(m["corner"] for m in mc_metrics),
         "corner_hi": max(m["corner"] for m in mc_metrics),
     }
-    old = {"R26": CRIT["r26_original"]}
+    old = {"R36": CRIT["r36_original"]}
     _, h_dm_old, h_cm_old = ac_responses(run_ngspice(P["model"] / "ac_mc.cir", out, params=old,
                                                      name="ac_mc_old"))
     before = ac_metrics(f, h_dm_old, h_cm_old)
@@ -177,10 +177,10 @@ def main():
         check("Settling to 16 bit, sensor lag + filter", settle[("16 bit", "sensor")] * 1e3,
               "ms"),
         check("DC gain", v[-1] / 10, "V/V"),
-        check("R26 = 1 kOhm (before): DM corner", before["corner"], "Hz"),
-        check("R26 = 1 kOhm (before): CM-to-DM at buck freq", before["cm_buck"], "dB"),
-        check("R26 = 1 kOhm (before): CM-to-DM at 60 Hz, analog only", before["cm_line"], "dB"),
-        check("R26 = 1 kOhm (before): settling to 0.1 %", t_cal_old * 1e3, "ms"),
+        check("R36 = 1 kOhm (before): DM corner", before["corner"], "Hz"),
+        check("R36 = 1 kOhm (before): CM-to-DM at buck freq", before["cm_buck"], "dB"),
+        check("R36 = 1 kOhm (before): CM-to-DM at 60 Hz, analog only", before["cm_line"], "dB"),
+        check("R36 = 1 kOhm (before): settling to 0.1 %", t_cal_old * 1e3, "ms"),
     ]
     if not write_summary(rows, out / "summary_sims.csv"):
         sys.exit(1)
