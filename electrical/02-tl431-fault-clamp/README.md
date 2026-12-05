@@ -1,0 +1,151 @@
+# 02: TL431 fault clamp
+
+**Domain:** electrical
+**Tool(s):** ngspice 47 (TI TL431 PSpice model SLVM071B), Python 3.13
+**Owner:** [@Mthanson1](https://github.com/Mthanson1)
+**Status:** in progress
+
+## Goal
+The clamp protects the MCU and ADC inputs when +24 V is shorted onto the connector pins. The
+BAV199 pairs steer the fault current into +3V3. The TLV773 LDO cannot sink current, so the
+TL431 shunt (R3/R5 → 3.498 V) absorbs whatever the 3V3 loads don't. Schematic sheet 2 has the
+hand-calc budget. This study checks:
+
+1. **DC fault sweep (sim 4):** with all clamped inputs driven 0–30 V:
+   - +3V3 rail ≤ 3.6 V (STM32 VDD max)
+   - TL431 current ≤ 100 mA
+   - prox clamp node ≤ 5.3 V (ADS1220 abs max, AVDD + 0.3 V)
+2. **Clamp stability (sim 5):** after a fault-current step, no sustained oscillation, meaning
+   **≤ 1 mV pk-pk** on the rail 2–3 ms after the step. Swept over 1–22 µF effective rail
+   capacitance and 5–33 mA.
+3. **Power-up (sim 8):** the TL431 must not conduct when the LDO is at its maximum output.
+   The criterion is clamp threshold (min) − LDO output (max) **≥ 0** in the lab (25 °C ± 10 K).
+   Start-up overshoot is swept as well, because the TLV773 datasheet doesn't specify it.
+4. **Fault thermal check (analysis 12):** power in every part on a clamped or open-drain path
+   at 24 V and 28.8 V, against its rating at 70 °C ambient.
+
+## Setup
+- Model files:
+  - [`model/rail.inc`](model/rail.inc): the +3V3 rail. The LDO is behavioral (10 S toward its
+    set-point, source-only, 350 mA limit). The load is a 2 mA minimum, and the rail has
+    TL431 + R3/R5 and C_rail + ESR.
+  - [`model/fault_paths.inc`](model/fault_paths.inc): prox CH0/CH1 (divider + Rs), UART TX
+    (R40) and UART RX (R41), each into its own BAV199 (D14, D15, D17, D20).
+  - [`dc_fault_sweep.cir`](model/dc_fault_sweep.cir), [`stability_tran.cir`](model/stability_tran.cir),
+    [`powerup.cir`](model/powerup.cir).
+- Vendor models: [`shared/spice_models/`](../../shared/spice_models/README.md).
+  - TL431: TI's unencrypted PSpice model.
+  - BAV199: Nexperia's model (0.89 V at 10 mA). An earlier datasheet-max fit gave node
+    voltages about 0.11 V higher; the verdicts did not change.
+- Rail capacitance: C3 + C15 + C19 + C20–C23 + C31 = **15.21 µF nominal** (schematic v2.1, C3 = 10 µF).
+  Every rail sim uses **10.04 µF effective**, applying the sheet 2 DC-bias note
+  (~10 µF of 15.2 µF, factor 0.66). Device data and assumptions:
+  [`inputs/devices.csv`](inputs/devices.csv), [`inputs/criteria.csv`](inputs/criteria.csv).
+
+## Assumptions
+- The 3V3 load is 2 mA, with the MCU in reset. More load would take fault current away from
+  the TL431.
+- The MCU's USART1_TX pin is left out of the fault sweep. When it drives high it only adds
+  another path into the rail, and leaving it out gives the highest node voltage. The TX-low
+  case is reported separately. PA10 (RX) is assumed 5 V-tolerant, with no diode to VDD.
+- The ADS1220 inputs (AVDD = 5 V) stay below their ESD diodes (4.4 V < 5.3 V), so they carry
+  no fault current.
+- The TL431 reference drift over the lab range is a linear share of the datasheet's
+  50 mV / 125 K deviation band.
+- Resistors with no package in the parts table are treated as 0603 at 0.1 W. That covers
+  R14–R17 and R34–R39.
+- 2N7002 R_DS(on) is the 7 Ω max at V_GS = 5 V. At 3.3 V gate drive it is higher, which only
+  lowers the fault current.
+
+## How to reproduce
+```powershell
+python electrical/02-tl431-fault-clamp/scripts/run_sims.py       # sims 4, 5, 8 (~20 s)
+python electrical/02-tl431-fault-clamp/scripts/thermal_check.py  # analysis 12 (run_sims first)
+```
+
+Both print a pass/fail table, write `results/summary_*.csv`, and exit non-zero on a FAIL.
+
+## Results
+![](results/figures/clamp_fault_sweep.png)
+
+| At 24 V fault (28.8 V) | Result | Limit | |
+|---|---|---|---|
+| Total clamp current | 33.0 mA (41.7 mA) | n/a | info (hand calc 34.1 mA) |
+| TL431 cathode current | 30.7 mA (39.3 mA) | ≤ 100 mA | **PASS** |
+| +3V3 rail | 3.512 V (3.515 V) | ≤ 3.6 V | **PASS** |
+| Prox clamp node | 4.18 V (4.25 V) | ≤ 5.3 V | **PASS** |
+| UART TX / RX clamp node | 4.46 / 4.36 V | n/a | info (hand calc ≤ 4.58 V) |
+
+UART TX carries almost all the fault current (28.7 mA through R40). The prox legs carry
+almost none: the divider holds their node near the clamp voltage (0.06 mA with the v2.1 8.2k/1.8k divider; the hand calc gave
+0.26 mA for the earlier 7.5k/1.8k).
+
+![](results/figures/clamp_stability.png)
+
+| Stability (schematic V2, C3 = 10 µF) | Result | Limit | |
+|---|---|---|---|
+| Worst sustained ripple at 10.04 µF effective, 5–33 mA | < 0.001 mV | ≤ 1 mV | **PASS** |
+| Worst sustained ripple at 15.21 µF nominal | < 0.001 mV | ≤ 1 mV | **PASS** |
+| Smallest effective C stable at every current | 8 µF | n/a | info |
+| Effective C / smallest stable C | 1.26× | ≥ 1 | **PASS** |
+
+**Board V1 (C3 = 1 µF, 6.21 µF total) oscillated.** With the TI model it showed 38 mV pk-pk
+at ~21 kHz, matching the unstable region on the TL431 datasheet chart pasted on sheet 2.
+A 10× finer timestep gave the same amplitude, so it was not a numerical artifact. The V1
+waveform is kept in the figure for comparison.
+
+V2 raises C3 to 10 µF. The rail has about 10 µF left after DC bias, which is stable with
+1.26× margin over the 8 µF boundary. That margin depends on the DC-bias factor. If the chosen
+C3 and C23 parts lose more than about 47 % at 3.5 V, the rail drops below 8 µF. Check the
+DC-bias curves of the parts actually ordered. The 15.21 µF nominal is within the TLV773's
+40 µF maximum. About 0.2 Ω of ESR in the bulk capacitor would also stabilize the clamp, if
+more margin is ever needed.
+
+![](results/figures/powerup.png)
+
+| Power-up | Result | Limit | |
+|---|---|---|---|
+| Clamp threshold min − LDO max, lab | 71.7 mV | ≥ 0 | **PASS** |
+| Same, −40 to 85 °C | −8.9 mV | n/a | info |
+| TL431 peak current with 0 / 2 / 4 / 6 % start-up overshoot | 0 / 0 / 0.3 / 94 mA | n/a | info |
+
+With nominal TL431 parts, the TL431 stays off unless the LDO overshoots by about 4 % or more
+on top of its +2 % tolerance (the sim uses the nominal 3.498 V threshold). Over the full temperature range the worst-case threshold and the LDO's maximum
+output overlap by about 9 mV. In that corner the TL431 would fight the LDO, and the current
+would be set by the LDO's 350 mA+ limit, well above the TL431's power rating. That needs
+temperature extremes and worst-case parts at the same time, so it is not a concern on a lab
+bench. Raising R3 to 4.12 kΩ would remove the overlap.
+
+![](results/figures/fault_power.png)
+
+| Fault power (24 V / 28.8 V) | Power | Rating | |
+|---|---|---|---|
+| R40 UART TX, 2512 | 562 / 870 mW | 1 W | PASS (87 % at 28.8 V) |
+| R41 UART RX, 0805 | 82 / 127 mW | 125 mW | PASS / **FAIL** (102 %) |
+| R14 prox divider top (8.2 kΩ) | 48 / 71 mW | 100 mW (assumed 0603) | PASS |
+| TL431 | 108 / 138 mW | 388 mW (θJA 206 K/W, 70 °C) | PASS |
+| D17 BAV199 UART TX (D20 RX: 3.5 / 4.4 mW) | 27 / 34 mW | 225 mW (SOT-23) | PASS |
+| R18/R19 open drain (8.2 kΩ), FET on | 70 / 101 mW | 125 mW (0805) | PASS |
+| 2N7002 | 0.06 / 0.09 mW | 225 mW | PASS |
+
+R18/R19 were 470 Ω (0603) and failed at 1.2–1.7 W, by design ("fails before NMOS"). Study 04
+showed that a worst-case 2N7002 saturates and overheats first, so that intent didn't hold. They
+are now 8.2 kΩ 0805, with Z_CONTACT/OUT0 wired to a Duet non-opto input only (study 04). Both
+parts now survive the fault, with R18 at 81 % of its rating at 28.8 V.
+
+If the MCU happens to be driving TX low when the fault hits, about **33 mA** flows into the
+STM32 pin through R40 (24 V / 720 Ω). That is within the 100 mA total for all GPIO combined
+(**PASS**). STM32 parts also have a per-pin limit, which is not in the inputs yet. 33 mA
+likely exceeds it, so check that row of the STM32G474 datasheet.
+
+## Conclusions
+- The DC clamp works as designed: the rail holds at 3.51 V up to 30 V, with 3× margin on
+  TL431 current.
+- **Clamp stability is fixed in V2.** C3 = 10 µF gives 10 µF effective, against an 8 µF
+  stability boundary (V1 at 6.21 µF oscillated). Confirm the DC-bias derating of the
+  parts you order.
+- The open-drain outputs survive a fault with R18/R19 = 8.2 kΩ 0805 (study 04).
+- R41 is at its 0805 rating at 28.8 V. Use 1206 for margin. R40 has 13 % margin at 28.8 V.
+- The LDO/TL431 margin is fine in the lab. Raise R3 to 4.12 kΩ if the board ever has to
+  work across the full temperature range.
+- Next step: check the STM32 per-pin current limit against the 33 mA TX-low fault case.
