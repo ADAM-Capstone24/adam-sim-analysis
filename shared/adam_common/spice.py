@@ -101,7 +101,7 @@ def _check_log(log_path: Path) -> None:
 
 
 def run_ngspice(netlist, out_dir, params: dict[str, float] | None = None,
-                name: str | None = None, board: str | None = "adam_cal_v2",
+                name: str | None = None, board: str | None = "adam_cal_v2_1",
                 compat: str = "psa") -> RawRead:
     """Run one netlist in batch mode and return the parsed .raw file.
 

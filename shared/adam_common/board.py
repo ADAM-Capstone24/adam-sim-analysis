@@ -20,14 +20,14 @@ def _parse(cell: str):
         return cell
 
 
-def load_parts(board: str = "adam_cal_v2") -> dict[str, dict]:
+def load_parts(board: str = "adam_cal_v2_1") -> dict[str, dict]:
     """All parts in shared/board/<board>.csv, keyed by refdes."""
     with open(BOARD_DIR / f"{board}.csv", newline="") as fh:
         rows = list(csv.DictReader(fh))
     return {r["refdes"]: {k: _parse(v) for k, v in r.items() if k != "refdes"} for r in rows}
 
 
-def part(refdes: str, board: str = "adam_cal_v2") -> dict:
+def part(refdes: str, board: str = "adam_cal_v2_1") -> dict:
     """One part's row. Raises KeyError listing valid refdes."""
     parts = load_parts(board)
     if refdes not in parts:
