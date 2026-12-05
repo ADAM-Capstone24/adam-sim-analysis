@@ -48,15 +48,15 @@ def powers(sweep, v_fault):
     s = {k: float(np.interp(v_fault, sweep["v_fault"], v)) for k, v in sweep.items()}
     r = {ref: PARTS[ref]["value"] for ref in ("R14", "R15", "R34", "R40", "R18", "R41")}
     i_od = v_fault / (r["R18"] + DEV["nmos_rds_on_max"])
-    p_d13 = s["i_tx"] * (s["v_ctx"] - s["v_rail"]) + s["i_rx"] * (s["v_crx"] - s["v_rail"])
     return [
         ("R14 (prox divider top)", (v_fault - s["v_s0"]) ** 2 / r["R14"], resistor_rating("R14")),
         ("R15 (prox divider bottom)", s["v_s0"] ** 2 / r["R15"], resistor_rating("R15")),
         ("R34 (prox Rs)", s["i_ch0"] ** 2 * r["R34"], resistor_rating("R34")),
         ("R40 (UART TX)", s["i_tx"] ** 2 * r["R40"], resistor_rating("R40")),
         ("R41 (UART RX)", s["i_rx"] ** 2 * r["R41"], resistor_rating("R41")),
-        ("D15 BAV199DW (both UART diodes)", p_d13, DEV["bav199_p_max"]),
-        ("D14 BAV199DW (prox CH0)", s["i_ch0"] * (s["v_c0"] - s["v_rail"]), DEV["bav199_p_max"]),
+        ("D17 BAV199 (UART TX)", s["i_tx"] * (s["v_ctx"] - s["v_rail"]), PARTS["D17"]["power_W"]),
+        ("D20 BAV199 (UART RX)", s["i_rx"] * (s["v_crx"] - s["v_rail"]), PARTS["D20"]["power_W"]),
+        ("D14 BAV199 (prox CH0)", s["i_ch0"] * (s["v_c0"] - s["v_rail"]), PARTS["D14"]["power_W"]),
         ("U3 TL431", s["v_rail"] * s["i_tl431"], tl431_rating()),
         ("R18/R19 (open drain, FET on)", i_od**2 * r["R18"], resistor_rating("R18")),
         ("Q2/Q3 2N7002 (FET on)", i_od**2 * DEV["nmos_rds_on_max"], PARTS["Q2"]["power_W"]),

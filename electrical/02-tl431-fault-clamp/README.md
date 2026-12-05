@@ -30,7 +30,7 @@ hand-calc budget. This study checks:
     set-point, source-only, 350 mA limit). The load is a 2 mA minimum, and the rail has
     TL431 + R3/R5 and C_rail + ESR.
   - [`model/fault_paths.inc`](model/fault_paths.inc): prox CH0/CH1 (divider + Rs), UART TX
-    (R40) and UART RX (R41), each into a BAV199 pair.
+    (R40) and UART RX (R41), each into its own BAV199 (D14, D15, D17, D20).
   - [`dc_fault_sweep.cir`](model/dc_fault_sweep.cir), [`stability_tran.cir`](model/stability_tran.cir),
     [`powerup.cir`](model/powerup.cir).
 - Vendor models: [`shared/spice_models/`](../../shared/spice_models/README.md).
@@ -124,7 +124,7 @@ bench. Raising R3 to 4.12 kΩ would remove the overlap.
 | R41 UART RX, 0805 | 82 / 127 mW | 125 mW | PASS / **FAIL** (102 %) |
 | R14 prox divider top (8.2 kΩ) | 48 / 71 mW | 100 mW (assumed 0603) | PASS |
 | TL431 | 108 / 138 mW | 388 mW (θJA 206 K/W, 70 °C) | PASS |
-| BAV199DW, both UART diodes | 31 / 39 mW | 200 mW | PASS |
+| D17 BAV199 UART TX (D20 RX: 3.5 / 4.4 mW) | 27 / 34 mW | 225 mW (SOT-23) | PASS |
 | R18/R19 open drain (8.2 kΩ), FET on | 70 / 101 mW | 125 mW (0805) | PASS |
 | 2N7002 | 0.06 / 0.09 mW | 225 mW | PASS |
 
