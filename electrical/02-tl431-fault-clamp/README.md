@@ -125,16 +125,13 @@ bench. Raising R3 to 4.12 kΩ would remove the overlap.
 | R14 prox divider top (8.2 kΩ) | 48 / 71 mW | 100 mW (assumed 0603) | PASS |
 | TL431 | 108 / 138 mW | 388 mW (θJA 206 K/W, 70 °C) | PASS |
 | BAV199DW, both UART diodes | 31 / 39 mW | 200 mW | PASS |
-| R18/R19 open drain, FET on | 1190 / 1713 mW | 100 mW (assumed 0603) | **FAIL** |
-| 2N7002 | 18 / 26 mW | 225 mW | PASS |
+| R18/R19 open drain (8.2 kΩ), FET on | 70 / 101 mW | 125 mW (0805) | PASS |
+| 2N7002 | 0.06 / 0.09 mW | 225 mW | PASS |
 
-The R18/R19 FAIL is by design: the schematic note says the resistor "fails before NMOS".
-Thick film usually fails open under that overload, but that is not guaranteed. A 1206 or
-larger part, or a PTC, would make the open-drain outputs survive a fault instead.
-
-**Update from study 04:** this row assumes a 7 Ω FET. Study 04 simulates the worst-case
-2N7002 at 3.3 V gate drive. That part saturates near 20 mA and dissipates about 290 mW itself
-(rated 225 mW), with R18 at 180 mW. So with worst-case parts, R18 is not guaranteed to fail first.
+R18/R19 were 470 Ω (0603) and failed at 1.2–1.7 W, by design ("fails before NMOS"). Study 04
+showed that a worst-case 2N7002 saturates and overheats first, so that intent didn't hold. They
+are now 8.2 kΩ 0805, with Z_CONTACT/OUT0 wired to a Duet non-opto input only (study 04). Both
+parts now survive the fault, with R18 at 81 % of its rating at 28.8 V.
 
 If the MCU happens to be driving TX low when the fault hits, about **33 mA** flows into the
 STM32 pin through R40 (24 V / 720 Ω). That is within the 100 mA total for all GPIO combined
@@ -147,6 +144,7 @@ likely exceeds it, so check that row of the STM32G474 datasheet.
 - **Clamp stability is fixed in V2.** C3 = 10 µF gives 10 µF effective, against an 8 µF
   stability boundary (V1 at 6.21 µF oscillated). Confirm the DC-bias derating of the
   parts you order.
+- The open-drain outputs survive a fault with R18/R19 = 8.2 kΩ 0805 (study 04).
 - R41 is at its 0805 rating at 28.8 V. Use 1206 for margin. R40 has 13 % margin at 28.8 V.
 - The LDO/TL431 margin is fine in the lab. Raise R3 to 4.12 kΩ if the board ever has to
   work across the full temperature range.
