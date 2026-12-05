@@ -27,11 +27,11 @@ DEV = load_specs(P["inputs"] / "devices.csv")
 CRIT = load_specs(P["inputs"] / "criteria.csv")
 PARTS = load_parts()
 
-RAIL_CAPS = ("C6", "C7", "C18", "C20", "C21", "C22", "C23", "C24")
+RAIL_CAPS = ("C3", "C15", "C19", "C20", "C21", "C22", "C23", "C31")
 C_RAIL_NOM = sum(PARTS[ref]["value"] for ref in RAIL_CAPS)
 # Ceramics lose capacitance under DC bias; every rail sim uses the effective value.
 C_RAIL_EFF = C_RAIL_NOM * CRIT["c_dc_bias_factor"]
-C_RAIL_V1 = 6.21e-6  # board V1 total (C6 = 1 uF), kept for comparison
+C_RAIL_V1 = 6.21e-6  # board V1 total (C3 = 1 uF), kept for comparison
 C_SWEEP = np.array([1, 3, 4.5, 6.21, 8, 9, 10, 12, 15, 22]) * 1e-6
 I_SWEEP = np.array([5, 10, 20]) * 1e-3  # plus the simulated 24 V clamp current
 OVERSHOOTS = (0.0, 0.02, 0.04, 0.06)
@@ -48,10 +48,10 @@ def fault_sweep():
     raw = run_ngspice(P["model"] / "dc_fault_sweep.cir", P["results"], params=rail_params())
     v = {name: np.real(trace(raw, f"v({name})"))
          for name in ("fault", "rail", "s0", "c0", "s1", "c1", "ctx", "crx")}
-    i_ch0 = (v["s0"] - v["c0"]) / PARTS["R25"]["value"]
-    i_ch1 = (v["s1"] - v["c1"]) / PARTS["R27"]["value"]
-    i_tx = (v["fault"] - v["ctx"]) / PARTS["R29"]["value"]
-    i_rx = (v["fault"] - v["crx"]) / PARTS["R31"]["value"]
+    i_ch0 = (v["s0"] - v["c0"]) / PARTS["R34"]["value"]
+    i_ch1 = (v["s1"] - v["c1"]) / PARTS["R37"]["value"]
+    i_tx = (v["fault"] - v["ctx"]) / PARTS["R40"]["value"]
+    i_rx = (v["fault"] - v["crx"]) / PARTS["R41"]["value"]
     return {
         **{f"v_{k}": val for k, val in v.items()},
         "i_ch0": i_ch0, "i_ch1": i_ch1, "i_tx": i_tx, "i_rx": i_rx,
@@ -75,7 +75,7 @@ def save_sweep(sweep):
 def plot_sweep(sweep):
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7, 7), sharex=True)
     vf = sweep["v_fault"]
-    for key, label in (("i_tx", "UART TX (R29)"), ("i_rx", "UART RX (R31)"),
+    for key, label in (("i_tx", "UART TX (R40)"), ("i_rx", "UART RX (R41)"),
                        ("i_ch0", "prox CH0"), ("i_clamp", "total into clamps"),
                        ("i_tl431", "TL431 cathode")):
         ax1.plot(vf, sweep[key] * 1e3, label=label)
@@ -169,10 +169,10 @@ def min_stable_c(grid):
 # ---------- Sim 8: power-up and LDO / TL431 margin ----------
 
 def threshold_min(temp_span):
-    """Lowest TL431 clamp threshold: low Vref, temperature drift, R7 low / R8 high."""
+    """Lowest TL431 clamp threshold: low Vref, temperature drift, R3 low / R5 high."""
     drift = DEV["tl431_vdev"] * temp_span / DEV["tl431_temp_span_full"]
-    r7 = PARTS["R7"]["value"] * (1 - PARTS["R7"]["tol_pct"] / 100)
-    r8 = PARTS["R8"]["value"] * (1 + PARTS["R8"]["tol_pct"] / 100)
+    r7 = PARTS["R3"]["value"] * (1 - PARTS["R3"]["tol_pct"] / 100)
+    r8 = PARTS["R5"]["value"] * (1 + PARTS["R5"]["tol_pct"] / 100)
     return (DEV["tl431_vref_min"] - drift) * (1 + r7 / r8)
 
 
