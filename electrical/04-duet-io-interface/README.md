@@ -8,11 +8,11 @@
 ## Goal
 Check the signals between the calibration board and the Duet (schematic sheets 6 and 8).
 
-1. **Z_CONTACT / OUT0 open drain (sim 6):** MCU → 2N7002 → R18/R19 (470 Ω) → cable → Duet
-   input. The pull-up is 4.7k for the opto input or 27k otherwise, then 10k series into the pin.
+1. **Z_CONTACT / OUT0 open drain (sim 6):** MCU → 2N7002 → R18/R19 (8.2 kΩ, 0805) → cable → Duet
+   non-opto input (27k pull-up, then 10k series into the pin). The 4.7k opto input is also run, for information.
    - V_low **≤ V_IL (0.9 V)** with the worst-case FET
    - release to V_IH **≤ 100 µs** (10 % of a 1 ms budget)
-   - fault power with 24 V on the connector and the FET on
+   - fault power with 24 V and 28.8 V on the connector and the FET on
 2. **UART TX (sim 7):** MCU pin (~40 Ω) → BAV199 clamp node → R40 (680 Ω) → cable → Duet
    4.7k / 10k.
    - V_low **≤ V_IL**
@@ -53,28 +53,26 @@ python electrical/04-duet-io-interface/scripts/run_sims.py   # ~6 s
 ## Results
 ![](results/figures/open_drain.png)
 
-| Open drain, worst-case FET | 4.7k, 100 pF | 4.7k, 1 nF | 27k, 100 pF | 27k, 1 nF | Limit |
-|---|---|---|---|---|---|
-| V_low at Duet pin | 0.31 V | 0.31 V | 0.06 V | 0.06 V | ≤ 0.9 V **PASS** |
-| Fall to V_IL | 0.27 µs | 0.89 µs | 0.25 µs | 0.81 µs | info |
-| Rise to V_IH | 0.83 µs | 5.9 µs | 4.4 µs | 35.5 µs | ≤ 100 µs **PASS** |
+R18/R19 were 470 Ω (0603). With the worst-case FET, a 24 V fault overloaded both the resistor
+(180 mW) and the FET (290 mW): the FET saturated near 20 mA and nothing guaranteed which part
+failed first. They are now **8.2 kΩ, 0805 (125 mW)**, and Z_CONTACT/OUT0 must go to a Duet
+**non-opto input (27k pull-up)**. The fault current drops to 3.5 mA, so the resistor survives a
+28.8 V fault and the FET stays far below its rating.
 
-Asserting Z_CONTACT adds under 1 µs to the contact latency from study 03.
+| Open drain, worst-case FET | 27k, 100 pF | 27k, 1 nF | 4.7k opto (not allowed) | Limit |
+|---|---|---|---|---|
+| V_low at Duet pin | 0.77 V | 0.77 V | 2.1 V | ≤ 0.9 V **PASS** (27k) |
+| Fall to V_IL | 2.2 µs | 19.1 µs | never | info |
+| Rise to V_IH | 3.7 µs | 28.8 µs | 0.4 / 1.6 µs | ≤ 100 µs **PASS** |
 
-| Open-drain fault, 24 V on connector, FET on | Typical FET (onsemi model) | Worst-case FET (fit) |
-|---|---|---|
-| Current | 50.7 mA | 19.6 mA (FET saturates) |
-| R18 power (0603, 100 mW) | 1206 mW **FAIL** | 180 mW **FAIL** |
-| 2N7002 power (225 mW) | 10 mW PASS | **290 mW FAIL** |
+Asserting Z_CONTACT adds up to about 19 µs (1 nF cable) to the contact latency from study 03.
+With the opto input, 8.2k in series against 4.7k never pulls the pin below V_IL.
 
-The schematic expects R18/R19 to "fail before the NMOS", and with a typical FET it does.
-**With a worst-case FET, the design intent doesn't hold.** At 3.3 V gate drive, a 2.5 V
-threshold part saturates near 20 mA. It then drops most of the 24 V itself (290 mW), while
-R18 sees only 180 mW. Both parts end up overloaded, and nothing guarantees which fails first.
-Options:
-- Use a logic-level FET with lower V_th, so it stays in its linear region.
-- Make R18/R19 a part that survives, for example 1206 / 0.25 W with a larger value.
-- Add a PTC or a clamp on the connector side.
+| Open-drain fault, FET on (24 V / 28.8 V) | Typical FET (onsemi model) | Worst-case FET (fit) | Rating |
+|---|---|---|---|
+| Current | 2.93 / 3.51 mA | 2.92 / 3.50 mA | n/a |
+| R18 power (0805) | 70 / 101 mW | 70 / 101 mW | 125 mW **PASS** |
+| 2N7002 power | 0.03 / 0.04 mW | 0.21 / 0.30 mW | 225 mW **PASS** |
 
 ![](results/figures/uart_tx.png)
 
@@ -91,10 +89,13 @@ even the 1 nF case (16 % of a bit) would most likely still work. It just has les
 margin.
 
 ## Conclusions
-- The open drain works with either Duet input type and any cable up to 1 nF.
-- **Fault survival depends on the FET's threshold.** The "R30 fails first" assumption from
-  sheet 6 only holds with typical parts. This also revises the R18/R19 row of study 02's
-  thermal table, which assumed a 7 Ω FET.
+- **R18 = R19 = 8.2 kΩ, 0805, 1 %, and Z_CONTACT/OUT0 wired to a Duet non-opto input only.**
+  The open drain meets V_IL and the release time with any cable up to 1 nF.
+- With 8.2k, neither part fails in a 24 V or 28.8 V fault, whatever the FET's threshold
+  (R18 at 81 % of its 0805 rating at 28.8 V). The "resistor fails first" note on sheet 6 no
+  longer applies, so update it.
+- An opto input (4.7k) would not reach V_IL with 8.2k. Label the connector or the Duet config
+  so these signals don't get moved to an opto input.
 - UART TX meets 5 % edges up to about 230 pF of cable. Keep the Duet cable under about 2 m, or
   lower R40 if longer cables are needed. Lowering R40 raises the fault current, so recheck
   study 02 if you do.

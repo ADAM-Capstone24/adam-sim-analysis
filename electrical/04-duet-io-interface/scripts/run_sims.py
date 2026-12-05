@@ -51,14 +51,14 @@ def open_drain_metrics(t, v):
     return v_low, fall, rise
 
 
-def open_drain_fault():
-    """Current and power split between R18 and the FET at the fault voltage, typ and worst."""
+def open_drain_fault(v_fault):
+    """Current and power split between R18 and the FET at v_fault, typ and worst."""
     raw = run_ngspice(P["model"] / "open_drain_fault.cir", P["results"])
     vf = np.real(trace(raw, "v(ext)"))
     out = {}
     for fet in ("t", "w"):
-        v_d = np.interp(CRIT["v_fault"], vf, np.real(trace(raw, f"v(d{fet})")))
-        i = (CRIT["v_fault"] - v_d) / R18
+        v_d = np.interp(v_fault, vf, np.real(trace(raw, f"v(d{fet})")))
+        i = (v_fault - v_d) / R18
         out[fet] = {"i": i, "p_r18": i**2 * R18, "p_fet": i * v_d}
     return out
 
@@ -85,21 +85,25 @@ def sim6_rows():
     for (rpu, c_cable), (t, v) in cases.items():
         tag = f"{rpu / 1e3:g}k, {c_cable * 1e12:g} pF, worst FET"
         v_low, fall, rise = open_drain_metrics(t, v["w"])
+        # Z_CONTACT/OUT0 are wired to non-opto inputs only; the opto case is shown as info
+        v_il = CRIT["v_il"] if rpu == CRIT["rpu_nonopto"] else None
         rows += [
-            check(f"OD V_low ({tag})", v_low, "V", max=CRIT["v_il"]),
+            check(f"OD V_low ({tag})", v_low, "V", max=v_il),
             check(f"OD fall to V_IL ({tag})", fall * 1e6, "us"),
             check(f"OD rise to V_IH ({tag})", rise * 1e6, "us", max=CRIT["od_rise_max"] * 1e6),
         ]
-    fault = open_drain_fault()
-    for fet, name in (("t", "typ"), ("w", "worst")):
-        f = fault[fet]
-        rows += [
-            check(f"OD fault current at {CRIT['v_fault']:g} V, {name} FET", f["i"] * 1e3, "mA"),
-            check(f"OD fault R18 power, {name} FET", f["p_r18"] * 1e3, "mW",
-                  max=CRIT["r18_p_max"] * 1e3),
-            check(f"OD fault FET power, {name} FET", f["p_fet"] * 1e3, "mW",
-                  max=CRIT["fet_p_max"] * 1e3),
-        ]
+    for v_fault in (CRIT["v_fault"], CRIT["v_fault_max"]):
+        fault = open_drain_fault(v_fault)
+        for fet, name in (("t", "typ"), ("w", "worst")):
+            f = fault[fet]
+            tag = f"{v_fault:g} V, {name} FET"
+            rows += [
+                check(f"OD fault current ({tag})", f["i"] * 1e3, "mA"),
+                check(f"OD fault R18 power ({tag})", f["p_r18"] * 1e3, "mW",
+                      max=CRIT["r18_p_max"] * 1e3),
+                check(f"OD fault FET power ({tag})", f["p_fet"] * 1e3, "mW",
+                      max=CRIT["fet_p_max"] * 1e3),
+            ]
     return rows
 
 

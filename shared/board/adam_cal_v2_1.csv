@@ -16,8 +16,8 @@ R14,8200,ohm,0.1,,,,,CH0 divider top,0.1 % thin film <= 25 ppm/K (study electric
 R15,1800,ohm,0.1,,,,,CH0 divider bottom,0.1 % thin film <= 25 ppm/K (study electrical-01)
 R16,8200,ohm,0.1,,,,,CH1 divider top,0.1 % thin film <= 25 ppm/K (study electrical-01)
 R17,1800,ohm,0.1,,,,,CH1 divider bottom,0.1 % thin film <= 25 ppm/K (study electrical-01)
-R18,470,ohm,1,0.1,,0603,,Z_CONTACT series,sacrificial pull-down resistor (sheet 6); package assumed
-R19,470,ohm,1,0.1,,0603,,OUT0 series,sacrificial pull-down resistor (sheet 6); package assumed
+R18,8200,ohm,1,0.125,,0805,,Z_CONTACT series,non-opto Duet input only (27k pull-up); survives a 28.8 V fault (study electrical-04)
+R19,8200,ohm,1,0.125,,0805,,OUT0 series,non-opto Duet input only (27k pull-up); survives a 28.8 V fault (study electrical-04)
 R20,100000,ohm,1,,,,,Q2 gate pull-down,
 R21,100000,ohm,1,,,,,Q3 gate pull-down,
 R22,0,ohm,,,,,,GPIO header jumper (GPIO_0),DNP
