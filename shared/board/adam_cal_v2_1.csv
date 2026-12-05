@@ -16,8 +16,8 @@ R14,8200,ohm,0.1,,,,,CH0 divider top,0.1 % thin film <= 25 ppm/K (study electric
 R15,1800,ohm,0.1,,,,,CH0 divider bottom,0.1 % thin film <= 25 ppm/K (study electrical-01)
 R16,8200,ohm,0.1,,,,,CH1 divider top,0.1 % thin film <= 25 ppm/K (study electrical-01)
 R17,1800,ohm,0.1,,,,,CH1 divider bottom,0.1 % thin film <= 25 ppm/K (study electrical-01)
-R18,470,ohm,1,0.1,,0603,,Z_CONTACT series,sacrificial pull-down resistor (sheet 6); package assumed
-R19,470,ohm,1,0.1,,0603,,OUT0 series,sacrificial pull-down resistor (sheet 6); package assumed
+R18,8200,ohm,1,0.125,,0805,,Z_CONTACT series,non-opto Duet input only (27k pull-up); survives a 28.8 V fault (study electrical-04)
+R19,8200,ohm,1,0.125,,0805,,OUT0 series,non-opto Duet input only (27k pull-up); survives a 28.8 V fault (study electrical-04)
 R20,100000,ohm,1,,,,,Q2 gate pull-down,
 R21,100000,ohm,1,,,,,Q3 gate pull-down,
 R22,0,ohm,,,,,,GPIO header jumper (GPIO_0),DNP
@@ -93,12 +93,15 @@ D6,,,,,28,SMA,SMAJ28A,CH0 sensor supply TVS,
 D7,,,,,,SOT-23,NUP2105L,CH0 sensor TVS,
 D8,,,,,28,SMA,SMAJ28A,CH1 sensor supply TVS,
 D9,,,,,,SOT-23,NUP2105L,CH1 sensor TVS,
-D14,,,,0.2,85,SOT-363,BAV199DW,prox CH0/CH1 clamp,
-D15,,,,0.2,85,SOT-363,BAV199DW,UART clamp,
+D14,,,,0.225,70,SOT-23,BAV199LT1G,prox CH0 clamp,onsemi BAV199LT1G; 225 mW on FR-5
+D15,,,,0.225,70,SOT-23,BAV199LT1G,prox CH1 clamp,onsemi BAV199LT1G; 225 mW on FR-5
 D16,,,,,,SOT-23,NUP2105L,UART probe TVS,
-D17,,,,,,SOT-363,BAV199DW,UART probe clamp,
+D17,,,,0.225,70,SOT-23,BAV199LT1G,UART TX clamp,onsemi BAV199LT1G; 225 mW on FR-5
 D18,,,,,,SOT-23,NUP2105L,UART probe TVS,
 D19,,,,,,SOT-23,NUP2105L,UART probe TVS,
+D20,,,,0.225,70,SOT-23,BAV199LT1G,UART RX clamp,onsemi BAV199LT1G; 225 mW on FR-5
+D21,,,,0.225,70,SOT-23,BAV199LT1G,DUET_IN_A clamp,onsemi BAV199LT1G; 225 mW on FR-5
+D22,,,,0.225,70,SOT-23,BAV199LT1G,DUET_IN_B clamp,onsemi BAV199LT1G; 225 mW on FR-5
 ZD1,,,,0.5,15,SOD-123,BZT52C15,Q1 gate zener,
 F1,,,,,60,,FSMD020-60-R,24V input PTC,hold 200 mA / trip 400 mA
 F2,,,,,60,1210,JK-SMD1210-005-60V,CH0 sensor PTC,hold 50 mA / trip 150 mA
