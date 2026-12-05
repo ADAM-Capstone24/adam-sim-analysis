@@ -9,10 +9,10 @@ En bn cm vd 0 -0.5
 Rbp bp sp {RBRDG/2}
 Rbn bn sn {RBRDG/2}
 R10 sp outp {R10}
-R11 sn outn {R11}
-C10 outp 0 {C10}
-C11 outn 0 {C11}
-C12 outp outn {C12}
+R13 sn outn {R13}
+C9 outp 0 {C9}
+C12 outn 0 {C12}
+C11 outp outn {C11}
 * ADS1220 inputs with the PGA enabled: a few pF
 Cinp outp 0 5p
 Cinn outn 0 5p

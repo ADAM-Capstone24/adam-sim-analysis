@@ -21,7 +21,7 @@ to drive Z_CONTACT? This study checks:
 ## Setup
 - Model files:
   - [`model/loadcell_filter.inc`](model/loadcell_filter.inc): a bridge with 1 kΩ output
-    resistance (the schematic's R_BRDG estimate), then R10/R11, C10/C11 and C12 from the
+    resistance (the schematic's R_BRDG estimate), then R10/R13, C9/C12 and C11 from the
     parts table, then the ADC pins.
   - [`model/ac.cir`](model/ac.cir), [`model/step.cir`](model/step.cir).
 - ADS1220 data, with table and page references: [`inputs/ads1220.csv`](inputs/ads1220.csv).
