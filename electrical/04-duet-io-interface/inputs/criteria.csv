@@ -10,4 +10,4 @@ baud,115200,1/s,assumption,UART baud rate
 uart_edge_frac,0.05,1,study requirement,10-90 % edge time as a fraction of one bit
 v_fault,24,V,schematic,fault on the connector
 fet_p_max,0.225,W,schematic sheet 6 note,2N7002 power dissipation at 25 C
-r30_p_max,0.1,W,assumption,R30/R32 assumed 0603
+r18_p_max,0.1,W,assumption,R18/R19 assumed 0603

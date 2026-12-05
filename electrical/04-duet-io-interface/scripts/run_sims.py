@@ -25,7 +25,7 @@ CRIT = load_specs(P["inputs"] / "criteria.csv")
 T_ON, T_OFF = 100e-6, 500e-6  # open-drain gate pulse edges in open_drain.cir
 UART_T0 = 2e-6  # first falling edge in uart_tx.cir
 UART_CABLES = np.array([100, 220, 470, 1000]) * 1e-12
-R30 = part("R30")["value"]
+R18 = part("R18")["value"]
 
 
 def first_cross(t, v, level, after, rising):
@@ -52,14 +52,14 @@ def open_drain_metrics(t, v):
 
 
 def open_drain_fault():
-    """Current and power split between R30 and the FET at the fault voltage, typ and worst."""
+    """Current and power split between R18 and the FET at the fault voltage, typ and worst."""
     raw = run_ngspice(P["model"] / "open_drain_fault.cir", P["results"])
     vf = np.real(trace(raw, "v(ext)"))
     out = {}
     for fet in ("t", "w"):
         v_d = np.interp(CRIT["v_fault"], vf, np.real(trace(raw, f"v(d{fet})")))
-        i = (CRIT["v_fault"] - v_d) / R30
-        out[fet] = {"i": i, "p_r30": i**2 * R30, "p_fet": i * v_d}
+        i = (CRIT["v_fault"] - v_d) / R18
+        out[fet] = {"i": i, "p_r18": i**2 * R18, "p_fet": i * v_d}
     return out
 
 
@@ -95,8 +95,8 @@ def sim6_rows():
         f = fault[fet]
         rows += [
             check(f"OD fault current at {CRIT['v_fault']:g} V, {name} FET", f["i"] * 1e3, "mA"),
-            check(f"OD fault R30 power, {name} FET", f["p_r30"] * 1e3, "mW",
-                  max=CRIT["r30_p_max"] * 1e3),
+            check(f"OD fault R18 power, {name} FET", f["p_r18"] * 1e3, "mW",
+                  max=CRIT["r18_p_max"] * 1e3),
             check(f"OD fault FET power, {name} FET", f["p_fet"] * 1e3, "mW",
                   max=CRIT["fet_p_max"] * 1e3),
         ]

@@ -8,12 +8,12 @@
 ## Goal
 Check the signals between the calibration board and the Duet (schematic sheets 6 and 8).
 
-1. **Z_CONTACT / OUT0 open drain (sim 6):** MCU → 2N7002 → R30/R32 (470 Ω) → cable → Duet
+1. **Z_CONTACT / OUT0 open drain (sim 6):** MCU → 2N7002 → R18/R19 (470 Ω) → cable → Duet
    input. The pull-up is 4.7k for the opto input or 27k otherwise, then 10k series into the pin.
    - V_low **≤ V_IL (0.9 V)** with the worst-case FET
    - release to V_IH **≤ 100 µs** (10 % of a 1 ms budget)
    - fault power with 24 V on the connector and the FET on
-2. **UART TX (sim 7):** MCU pin (~40 Ω) → BAV199 clamp node → R29 (680 Ω) → cable → Duet
+2. **UART TX (sim 7):** MCU pin (~40 Ω) → BAV199 clamp node → R40 (680 Ω) → cable → Duet
    4.7k / 10k.
    - V_low **≤ V_IL**
    - 10–90 % edges **≤ 5 % of a bit** at 115200 baud (434 ns)
@@ -64,16 +64,16 @@ Asserting Z_CONTACT adds under 1 µs to the contact latency from study 03.
 | Open-drain fault, 24 V on connector, FET on | Typical FET (onsemi model) | Worst-case FET (fit) |
 |---|---|---|
 | Current | 50.7 mA | 19.6 mA (FET saturates) |
-| R30 power (0603, 100 mW) | 1206 mW **FAIL** | 180 mW **FAIL** |
+| R18 power (0603, 100 mW) | 1206 mW **FAIL** | 180 mW **FAIL** |
 | 2N7002 power (225 mW) | 10 mW PASS | **290 mW FAIL** |
 
-The schematic expects R30/R32 to "fail before the NMOS", and with a typical FET it does.
+The schematic expects R18/R19 to "fail before the NMOS", and with a typical FET it does.
 **With a worst-case FET, the design intent doesn't hold.** At 3.3 V gate drive, a 2.5 V
 threshold part saturates near 20 mA. It then drops most of the 24 V itself (290 mW), while
-R30 sees only 180 mW. Both parts end up overloaded, and nothing guarantees which fails first.
+R18 sees only 180 mW. Both parts end up overloaded, and nothing guarantees which fails first.
 Options:
 - Use a logic-level FET with lower V_th, so it stays in its linear region.
-- Make R30/R32 a part that survives, for example 1206 / 0.25 W with a larger value.
+- Make R18/R19 a part that survives, for example 1206 / 0.25 W with a larger value.
 - Add a PTC or a clamp on the connector side.
 
 ![](results/figures/uart_tx.png)
@@ -93,8 +93,8 @@ margin.
 ## Conclusions
 - The open drain works with either Duet input type and any cable up to 1 nF.
 - **Fault survival depends on the FET's threshold.** The "R30 fails first" assumption from
-  sheet 6 only holds with typical parts. This also revises the R30/R32 row of study 02's
+  sheet 6 only holds with typical parts. This also revises the R18/R19 row of study 02's
   thermal table, which assumed a 7 Ω FET.
 - UART TX meets 5 % edges up to about 230 pF of cable. Keep the Duet cable under about 2 m, or
-  lower R29 if longer cables are needed. Lowering R29 raises the fault current, so recheck
+  lower R40 if longer cables are needed. Lowering R40 raises the fault current, so recheck
   study 02 if you do.
