@@ -13,7 +13,7 @@ Check the signals between the calibration board and the Duet (schematic sheets 6
    - V_low **≤ V_IL (0.9 V)** with the worst-case FET
    - release to V_IH **≤ 100 µs** (10 % of a 1 ms budget)
    - fault power with 24 V and 28.8 V on the connector and the FET on
-2. **UART TX (sim 7):** MCU pin (~40 Ω) → BAV199 clamp node → R40 (680 Ω) → cable → Duet
+2. **UART TX (sim 7):** MCU pin (~40 Ω) → D17 BAV199 clamp node → R40 (680 Ω) → cable → Duet
    4.7k / 10k.
    - V_low **≤ V_IL**
    - 10–90 % edges **≤ 5 % of a bit** at 115200 baud (434 ns)

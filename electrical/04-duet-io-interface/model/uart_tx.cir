@@ -1,12 +1,12 @@
-* UART TX: MCU pin (40 ohm) -> clamp node (BAV199 pair) -> R40 -> cable -> Duet input.
+* UART TX: MCU pin (40 ohm) -> clamp node (D17 BAV199) -> R40 -> cable -> Duet input.
 * One low bit then idle high, bit time TBIT.
 .include bav199_nexperia.lib
 .include duet_input.inc
 Vmcu pin 0 PULSE(3.3 0 2u 2n 2n {TBIT} {4*TBIT})
 Rpin pin node 40
 Vrail rail 0 3.3
-D13ah node rail BAV199
-D13al 0 node BAV199
+D17h node rail BAV199
+D17l 0 node BAV199
 R40 node ext {R40}
 Ccab ext 0 {CCABLE}
 Xin ext in duet_input
