@@ -3,8 +3,8 @@
     python electrical/05-reverse-polarity/scripts/run_sims.py
 
 The supply ramps from 0 to +/-24 V over a range of rise times, because a fast edge couples
-through Q1's Crss onto its gate. The board (V2) has C35 = 10 nF gate-source to stop that; the
-reversed case is also run without C35 (board V1) for comparison. Writes
+through Q1's Crss onto its gate. The board (V2) has C8 = 10 nF gate-source to stop that; the
+reversed case is also run without C8 (board V1) for comparison. Writes
 results/summary_sims.csv and figures.
 """
 import sys
@@ -24,7 +24,7 @@ RISE_TIMES = (1e-6, 10e-6, 100e-6, 1e-3)
 def hot_plug(v_in, t_rise, without_c35=False):
     params = {"VIN": v_in, "TRISE": t_rise, "RLOAD": CRIT["rload"]}
     if without_c35:
-        params["C35"] = CRIT["c35_absent"]
+        params["C8"] = CRIT["c35_absent"]
     raw = run_ngspice(P["model"] / "rev_pol.cir", P["results"], name="rev_pol", params=params)
     t = np.real(trace(raw, "time"))
     v_out = np.real(trace(raw, "v(vout)"))
@@ -45,7 +45,7 @@ def plot(reverse, reverse_v1, forward):
         axes[1].plot((r["t"] - T_START) * 1e6, r["v_gs"], label=label)
     fast = min(reverse_v1)
     r = reverse_v1[fast]
-    v1_label = f"{fast * 1e6:g} µs, without C35 (V1)"
+    v1_label = f"{fast * 1e6:g} µs, without C8 (V1)"
     axes[0].plot((r["t"] - T_START) * 1e6, r["v_out"], "k--", label=v1_label)
     axes[1].plot((r["t"] - T_START) * 1e6, r["v_gs"], "k--", label=v1_label)
     for t_rise, r in forward.items():
@@ -77,7 +77,7 @@ def main():
             check(f"Supply current peak ({tag})", np.abs(r["i_in"]).max(), "A"),
         ]
     for tr, r in reverse_v1.items():
-        rows.append(check(f"Board rail min (reverse, {tr * 1e6:g} us, without C35)",
+        rows.append(check(f"Board rail min (reverse, {tr * 1e6:g} us, without C8)",
                           r["v_out"].min(), "V"))
     rows.append(check("Reverse leakage, Q1 IDSS (datasheet max)", CRIT["idss_max"] * 1e6, "uA"))
     for tr, r in forward.items():
