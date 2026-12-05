@@ -1,77 +1,104 @@
 refdes,value,unit,tol_pct,power_W,voltage_V,package,mpn,function,note
-R1,118000,ohm,1,,,,,buck FB top,
-R2,22100,ohm,1,,,,,buck FB bottom,
-R3,100000,ohm,1,,,,,Q1 gate pull-down,
-R4,10000,ohm,1,,,,,24V LED,
-R5,1000,ohm,1,,,,,5V LED,
-R6,680,ohm,1,,,,,3V3 LED,
-R7,4020,ohm,1,,,,,TL431 ref top,
-R8,10000,ohm,1,,,,,TL431 ref bottom,
-R9,10000,ohm,1,,,,,load cell ADC CS pull-up,
+R1,0,ohm,,,,,,mounting hole H3 to GND,
+R2,118000,ohm,1,,,,,buck FB top,
+R3,4020,ohm,1,,,,,TL431 ref top,
+R4,22100,ohm,1,,,,,buck FB bottom,
+R5,10000,ohm,1,,,,,TL431 ref bottom,
+R6,10000,ohm,1,,,,,24V LED,
+R7,1000,ohm,1,,,,,5V LED,
+R8,680,ohm,1,,,,,3V3 LED,
+R9,100000,ohm,1,,,,,Q1 gate pull-down,
 R10,1000,ohm,0.1,,,,,load cell Rs +,
-R11,1000,ohm,0.1,,,,,load cell Rs -,
-R12,10,ohm,1,,,,,5VA RC filter,
-R13,7500,ohm,1,,,,,CH0 divider top,standard 1 %; 0.1 % precision option evaluated in study 01
-R14,1800,ohm,1,,,,,CH0 divider bottom,standard 1 %; 0.1 % precision option evaluated in study 01
-R15,7500,ohm,1,,,,,CH1 divider top,standard 1 %; 0.1 % precision option evaluated in study 01
-R16,1800,ohm,1,,,,,CH1 divider bottom,standard 1 %; 0.1 % precision option evaluated in study 01
-R17,10000,ohm,1,,,,,BOOT0 pull-down,
-R18,680,ohm,1,,,,,LED0,
-R19,680,ohm,1,,,,,LED1,
-R20,680,ohm,1,,,,,LED2,
-R21,680,ohm,1,,,,,Z_DRV LED,
-R22,10,ohm,1,,,,,VDDA RC filter,
-R23,10,ohm,1,,,,,5VP RC filter,
-R24,10000,ohm,1,,,,,prox ADC CS pull-up,
-R25,1000,ohm,0.1,,,,,prox CH0 Rs +,
-R26,1000,ohm,0.1,,,,,prox CH0 Rs -,
-R27,1000,ohm,0.1,,,,,prox CH1 Rs +,
-R28,1000,ohm,0.1,,,,,prox CH1 Rs -,
-R29,680,ohm,1,1,,2512,,UART TX series,
-R30,470,ohm,1,0.1,,0603,,Z_CONTACT series,sacrificial pull-down resistor (sheet 6); package assumed
-R31,4700,ohm,1,0.125,,0805,,UART RX series,
-R32,470,ohm,1,0.1,,0603,,OUT0 series,sacrificial pull-down resistor (sheet 6); package assumed
-R33,100000,ohm,1,,,,,Q2 gate pull-down,
-R34,100000,ohm,1,,,,,Q3 gate pull-down,
-C1,22e-6,F,20,,60,,,24V bulk,
-C3,2.2e-6,F,10,,50,,,buck input,X7R
+R11,10,ohm,1,,,,,5VA RC filter,
+R12,10000,ohm,1,,,,,load cell ADC CS pull-up,
+R13,1000,ohm,0.1,,,,,load cell Rs -,
+R14,8200,ohm,0.1,,,,,CH0 divider top,0.1 % thin film <= 25 ppm/K (study electrical-01)
+R15,1800,ohm,0.1,,,,,CH0 divider bottom,0.1 % thin film <= 25 ppm/K (study electrical-01)
+R16,8200,ohm,0.1,,,,,CH1 divider top,0.1 % thin film <= 25 ppm/K (study electrical-01)
+R17,1800,ohm,0.1,,,,,CH1 divider bottom,0.1 % thin film <= 25 ppm/K (study electrical-01)
+R18,470,ohm,1,0.1,,0603,,Z_CONTACT series,sacrificial pull-down resistor (sheet 6); package assumed
+R19,470,ohm,1,0.1,,0603,,OUT0 series,sacrificial pull-down resistor (sheet 6); package assumed
+R20,100000,ohm,1,,,,,Q2 gate pull-down,
+R21,100000,ohm,1,,,,,Q3 gate pull-down,
+R22,0,ohm,,,,,,GPIO header jumper (GPIO_0),DNP
+R23,0,ohm,,,,,,GPIO header jumper (GPIO_3),DNP
+R24,0,ohm,,,,,,GPIO header jumper (GPIO_1),DNP
+R25,0,ohm,,,,,,GPIO header jumper (GPIO_4),DNP
+R26,0,ohm,,,,,,GPIO header jumper (GPIO_2),DNP
+R27,0,ohm,,,,,,GPIO header jumper (GPIO_5),DNP
+R28,10,ohm,1,,,,,VDDA RC filter,
+R29,10000,ohm,1,,,,,BOOT0 pull-down,
+R30,680,ohm,1,,,,,Z_DRV LED,
+R31,680,ohm,1,,,,,LED0,
+R32,680,ohm,1,,,,,LED1,
+R33,680,ohm,1,,,,,LED2,
+R34,1000,ohm,0.1,,,,,prox CH0 Rs +,
+R35,10000,ohm,1,,,,,prox ADC CS pull-up,
+R36,2490,ohm,0.1,,,,,prox CH0 Rs - (= Rs + R14||R15 to balance the legs; study electrical-01),
+R37,1000,ohm,0.1,,,,,prox CH1 Rs +,
+R38,10,ohm,1,,,,,5VP RC filter,
+R39,2490,ohm,0.1,,,,,prox CH1 Rs - (= Rs + R16||R17 to balance the legs; study electrical-01),
+R40,680,ohm,1,1,,2512,,UART TX series,
+R41,4700,ohm,1,0.125,,0805,,UART RX series,
+R42,10000,ohm,1,,,0603,,DUET_IN_A series,
+R43,10000,ohm,1,,,0603,,DUET_IN_B series,
+C1,100e-9,F,10,,,0603,,buck bootstrap (CB-SW),
+C2,1e-6,F,10,,,,,LDO input,
+C3,10e-6,F,10,,,,,LDO output / +3V3 bulk,"raised from 1 uF; +3V3 total 15.21 uF nominal, ~10 uF effective after DC bias (sheet 2 note)"
 C4,22e-6,F,20,,,,,buck output,
-C5,1e-6,F,10,,,,,LDO input,
-C6,10e-6,F,10,,,,,LDO output / +3V3 bulk,"raised from 1 uF; +3V3 total 15.21 uF nominal, ~10 uF effective after DC bias (sheet 2 note)"
-C7,100e-9,F,10,,,,,load cell ADC DVDD decoupling,on +3V3
-C24,100e-9,F,10,,,,,prox ADC DVDD decoupling,on +3V3
-C10,10e-9,F,2,,,,,load cell Ccm +,C0G
-C11,10e-9,F,2,,,,,load cell Ccm -,C0G
-C12,100e-9,F,2,,,,,load cell Cdiff,precision cap
+C5,2.2e-6,F,10,,50,,,buck input,X7R
+C6,100e-9,F,10,,,,,24V input HF decoupling,
+C7,22e-6,F,20,,60,,,24V bulk,electrolytic (CP_Elec_6.3x5.9)
+C8,10e-9,F,10,,,,,Q1 gate-source cap,reverse hot-plug protection (study 05); footprint not yet assigned
+C9,10e-9,F,2,,,,,load cell Ccm +,C0G
+C10,10e-6,F,10,,,0805,,5VA filter,
+C11,100e-9,F,2,,,,,load cell Cdiff,precision cap
+C12,10e-9,F,2,,,,,load cell Ccm -,C0G
 C13,10e-6,F,10,,,,,5VA filter,
+C14,100e-9,F,10,,,0603,,5VA decoupling,
+C15,100e-9,F,10,,,,,load cell ADC DVDD decoupling,on +3V3
+C16,1e-6,F,10,,,,,VDDA decoupling,
 C17,100e-9,F,10,,,,,VDDA decoupling,
-C19,1e-6,F,10,,,,,VDDA decoupling,
-C18,100e-9,F,10,,,,,VDD decoupling,
+C18,100e-9,F,10,,,0603,,NRST filter,
+C19,100e-9,F,10,,,,,VDD decoupling,
 C20,100e-9,F,10,,,,,VDD decoupling,
 C21,100e-9,F,10,,,,,VDD decoupling,
 C22,10e-9,F,10,,,,,VDD decoupling,
 C23,4.7e-6,F,10,,,,,VDD decoupling,
-C25,10e-6,F,10,,,,,5VP filter,
-C28,10e-9,F,2,,,,,prox CH0 Ccm +,C0G
-C29,10e-9,F,2,,,,,prox CH0 Ccm -,C0G
-C30,10e-9,F,2,,,,,prox CH1 Ccm +,C0G
-C31,10e-9,F,2,,,,,prox CH1 Ccm -,C0G
-C32,100e-9,F,2,,,,,prox CH0 Cdiff,precision cap
+C24,100e-9,F,10,,,0603,,VDDA decoupling,
+C25,1e-6,F,10,,,0603,,VDDA decoupling,
+C26,10e-9,F,2,,,,,prox CH0 Ccm +,C0G
+C27,100e-9,F,2,,,,,prox CH0 Cdiff,precision cap
+C28,10e-9,F,2,,,,,prox CH0 Ccm -,C0G
+C29,10e-6,F,10,,,,,5VP filter,
+C30,100e-9,F,10,,,0603,,5VP decoupling,
+C31,100e-9,F,10,,,,,prox ADC DVDD decoupling,on +3V3
+C32,10e-9,F,2,,,,,prox CH1 Ccm +,C0G
 C33,100e-9,F,2,,,,,prox CH1 Cdiff,precision cap
-C35,10e-9,F,10,,,,,Q1 gate-source cap,"reverse hot-plug protection (study 05); footprint not yet assigned"
-U2,,,,,,SOT-23-5,TLV77333PDBVR,3V3 LDO,
+C34,10e-6,F,10,,,0805,,5VP filter,
+C35,10e-9,F,2,,,,,prox CH1 Ccm -,C0G
+L1,33e-6,H,20,,,SWPA4030S,,buck inductor,
+U1,,,,,,SOT-23-5,TLV77333PDBVR,3V3 LDO,
+U2,,,,,,SOT-23-6,LMR51606XFDBVR,5V buck,
 U3,,,,,37,SOT-23-5,TL431AIDBVR,3V3 clamp,
 U4,,,,,,TSSOP-16,ADS1220IPWR,load cell ADC,
+U5,,,,,,LQFP-48,STM32G474CBT6,MCU,
 U6,,,,,,TSSOP-16,ADS1220IPWR,prox ADC,
 Q1,,,,1,60,SOT-23,SI2309CDS-T1-GE3,reverse polarity PMOS,1 W at 25 C / 0.67 W at 70 C
 Q2,,,,0.225,60,SOT-23,2N7002,Z_CONTACT open drain,
 Q3,,,,0.225,60,SOT-23,2N7002,OUT0 open drain,
-D11,,,,0.2,85,SOT-363,BAV199DW,prox CH1 clamp,
-D12,,,,0.2,85,SOT-363,BAV199DW,prox CH0 clamp,
-D13,,,,0.2,85,SOT-363,BAV199DW,UART clamp,
-D15,,,,,33,SMA,SMAJ33CA,24V input TVS,
-D5,,,,,28,SMA,SMAJ28A,CH0 sensor supply TVS,
-D6,,,,,28,SMA,SMAJ28A,CH1 sensor supply TVS,
+D4,,,,,33,SMA,SMAJ33CA,24V input TVS,
+D5,,,,,,SOT-23,NUP2105L,load cell input TVS,
+D6,,,,,28,SMA,SMAJ28A,CH0 sensor supply TVS,
+D7,,,,,,SOT-23,NUP2105L,CH0 sensor TVS,
+D8,,,,,28,SMA,SMAJ28A,CH1 sensor supply TVS,
+D9,,,,,,SOT-23,NUP2105L,CH1 sensor TVS,
+D14,,,,0.2,85,SOT-363,BAV199DW,prox CH0/CH1 clamp,
+D15,,,,0.2,85,SOT-363,BAV199DW,UART clamp,
+D16,,,,,,SOT-23,NUP2105L,UART probe TVS,
+D17,,,,,,SOT-363,BAV199DW,UART probe clamp,
+D18,,,,,,SOT-23,NUP2105L,UART probe TVS,
+D19,,,,,,SOT-23,NUP2105L,UART probe TVS,
 ZD1,,,,0.5,15,SOD-123,BZT52C15,Q1 gate zener,
 F1,,,,,60,,FSMD020-60-R,24V input PTC,hold 200 mA / trip 400 mA
 F2,,,,,60,1210,JK-SMD1210-005-60V,CH0 sensor PTC,hold 50 mA / trip 150 mA
