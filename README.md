@@ -70,7 +70,7 @@ each study's `model/` folder.
 2. Run the self-test: `python shared/spice_models/selftest.py`
 
 Component values come from the board parts table
-[`shared/board/adam_cal_v2.csv`](shared/board/adam_cal_v2.csv) (one row per refdes, SI units).
+[`shared/board/adam_cal_v2_1.csv`](shared/board/adam_cal_v2_1.csv) (one row per refdes, SI units).
 Netlists refer to them by refdes (`R13 a b {R13}`), so a BOM change is a one-line CSV edit.
 Vendor models live in [`shared/spice_models/`](shared/spice_models/README.md).
 
