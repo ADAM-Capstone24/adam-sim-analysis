@@ -1,0 +1,11 @@
+* Prox filter step response: 0 -> 10 V sensor step at t = 100 us
+.include prox_filter.inc
+Vin raw 0 PWL(0 0 100u 0 101u 10)
+* Sensor as a first-order lag: tau_sensor = rise_10_90 / ln(9). Pass a tiny tau for an ideal step.
+Rlag raw lag 1k
+Clag lag 0 {tau_sensor / 1k}
+* Ideal buffer: the sensor output is a voltage source, so the divider must not load the lag.
+Ebuf in 0 lag 0 1
+X1 in 0 p n prox_filter
+.tran 1u 15m 0 1u
+.end
