@@ -88,7 +88,7 @@ new --material option available.
 
 Usage
 -----
-    python dsif_friction_limit.py                            # AA3003-O, R=5, SF 0.8..0.95
+    python dsif_friction_limit.py                            # AA3003-O, R=3, SF 0.8..0.95
     python dsif_friction_limit.py --R 6 --sf 0.85,0.9 --t 0.8
     python dsif_friction_limit.py --Fn_min 200 --Fn_max 3000
     python dsif_friction_limit.py --material aa3003-h14 --eps_f 0.6
@@ -547,7 +547,7 @@ def parse_args(argv=None):
     g = ap.add_argument_group('geometry / contact')
     g.add_argument('--D', type=float, default=200.0, help='sheet side [mm]')
     g.add_argument('--t', type=float, default=1.0, help='sheet thickness [mm]')
-    g.add_argument('--R', type=float, default=5.0, help='hemispherical tool tip radius [mm]')
+    g.add_argument('--R', type=float, default=3.0, help='hemispherical tool tip radius [mm]')
     g.add_argument('--sf', type=str, default='0.8,0.85,0.9,0.95',
                    help='squeeze factor(s) = tool gap / t, comma-separated, each < 1')
     g.add_argument('--contact_model', choices=['plastic', 'elastic'], default='plastic',

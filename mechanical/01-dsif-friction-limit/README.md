@@ -18,7 +18,7 @@ formulation, plasticity algorithm, solver settings and verification status.
 - Square sheet 200 × 200 × 1 mm, all edges clamped.
 - Two tools, one on each face at the centre, each dragging with in-plane force F_t in +x.
   The mirror symmetry removes bending, which leaves a 2D plane-stress membrane problem.
-- Contact patch: a circle whose diameter d comes from the tool tip radius R = 5 mm and the
+- Contact patch: a circle whose diameter d comes from the tool tip radius R = 3 mm and the
   squeeze factor SF = tool gap / t (geometric chord). The sheet under the patch is thinned to SF·t.
 - Friction traction: Hertzian distribution over the patch.
 - Material: AA3003-O (from [`shared/materials/sheet_metals.csv`](../../shared/materials/sheet_metals.csv)).
@@ -31,7 +31,7 @@ formulation, plasticity algorithm, solver settings and verification status.
 
 ## Assumptions
 - Small-strain membrane theory. It ignores through-thickness shear under the patch and
-  stresses from the normal force. The approximation is rough when d/t < 1.5, which applies to SF 0.9 and 0.95.
+  stresses from the normal force. The approximation is rough when d/t < 1.5, which applies to SF 0.85, 0.9 and 0.95.
 - A flat sheet with a full circular contact. A real ISF contact sits on an inclined wall,
   so the contact size here is a lower bound.
 - Uniaxial Considère necking applied to a multiaxial state. Real ISF formability is usually higher.
@@ -70,21 +70,21 @@ Critical tangential (friction) force per tool, defaults above:
 
 | SF   | d [mm] | t under tool [mm] | F_t elastic [N] | F_t necking [N] |
 |------|--------|-------------------|-----------------|-----------------|
-| 0.80 | 1.99   | 0.80              | 191.1           | 273.1           |
-| 0.85 | 1.73   | 0.85              | 177.1           | 253.4           |
-| 0.90 | 1.41   | 0.90              | 153.9           | 220.9           |
-| 0.95 | 1.00   | 0.95              | 114.8           | 166.2           |
+| 0.80 | 1.54   | 0.80              | 147.6           | 210.8           |
+| 0.85 | 1.33   | 0.85              | 136.8           | 195.8           |
+| 0.90 | 1.09   | 0.90              | 119.0           | 170.8           |
+| 0.95 | 0.77   | 0.95              | 88.8            | 128.7           |
 
 mu_max (necking criterion). Keep mu **below** these values:
 
 | F_n [N] | SF 0.8 | SF 0.85 | SF 0.9 | SF 0.95 |
 |---------|--------|---------|--------|---------|
-| 300     | 0.910  | 0.845   | 0.736  | 0.554   |
-| 500     | 0.546  | 0.507   | 0.442  | 0.332   |
-| 750     | 0.364  | 0.338   | 0.294  | 0.222   |
-| 1000    | 0.273  | 0.253   | 0.221  | 0.166   |
-| 1500    | 0.182  | 0.169   | 0.147  | 0.111   |
-| 2000    | 0.137  | 0.127   | 0.110  | 0.083   |
+| 300     | 0.703  | 0.653   | 0.569  | 0.429   |
+| 500     | 0.422  | 0.392   | 0.342  | 0.257   |
+| 750     | 0.281  | 0.261   | 0.228  | 0.172   |
+| 1000    | 0.211  | 0.196   | 0.171  | 0.129   |
+| 1500    | 0.141  | 0.131   | 0.114  | 0.086   |
+| 2000    | 0.105  | 0.098   | 0.085  | 0.064   |
 
 ![Tear force and mu_max](results/figures/dsif_mu_vs_Fn.png)
 
@@ -100,5 +100,5 @@ mu_max (necking criterion). Keep mu **below** these values:
   the analytic Kelvin solution to within 1 % away from the patch
   ([MODEL.md §8](MODEL.md#8-verification-status)).
 - Next steps: measure or estimate F_n for the planned toolpaths and read off mu_max.
-  Replace the handbook n value with tensile-test data. Check the SF 0.9–0.95 cases with a
+  Replace the handbook n value with tensile-test data. Check the SF 0.85–0.95 cases with a
   3D solid model (e.g. ANSYS), since membrane theory is weak there.

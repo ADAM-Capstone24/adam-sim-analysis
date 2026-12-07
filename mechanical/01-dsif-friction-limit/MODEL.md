@@ -70,7 +70,7 @@ the model leaves out (bending, through-thickness shear, pre-existing damage) can
 | Contact size from geometry | A lower bound on the patch size, so a conservative (low) $F_{t,crit}$. |
 | Thinning only under the patch | The sheet under the tool is set to $SF \cdot t$; the rest stays at $t$. |
 | Uniaxial Considère necking criterion | An approximation for a multiaxial stress state. Measured ISF formability is usually well above stamping limits, so this is conservative. |
-| Membrane theory when $d \lesssim t$ | Weak. At SF 0.9 and 0.95, $d/t$ is 1.41 and 1.00. Through-thickness shear under the patch matters there. |
+| Membrane theory when $d \lesssim t$ | Weak. At SF 0.85, 0.9 and 0.95, $d/t$ is 1.33, 1.09 and 0.77. Through-thickness shear under the patch matters there. |
 | Handbook material data | The hardening exponent $n$ is a typical value, not from a tensile test. |
 
 ---
@@ -86,7 +86,7 @@ Both tools indent the sheet equally, each by
 
 $$\delta = \frac{t\,(1 - SF)}{2}$$
 
-The patch radius $a$ for a spherical tip of radius $R$ (default 5 mm, i.e. a **10 mm diameter
+The patch radius $a$ for a spherical tip of radius $R$ (default 3 mm, i.e. a **6 mm diameter
 tool**) comes from one of two models (`--contact_model`):
 
 | Model | Radius | Use |
@@ -94,14 +94,14 @@ tool**) comes from one of two models (`--contact_model`):
 | `plastic` (default) | $a = \sqrt{2R\delta - \delta^2}$ | Geometric chord of the sphere at depth $\delta$. Appropriate when the sheet flows plastically around the tip. |
 | `elastic` | $a = \sqrt{R\delta}$ | Hertz contact, which includes elastic sink-in and gives a smaller patch. |
 
-Contact diameter $d = 2a$. For the default sweep ($R = 5$, $t = 1$, plastic model):
+Contact diameter $d = 2a$. For the default sweep ($R = 3$, $t = 1$, plastic model):
 
 | SF   | $\delta$ [mm] | $d$ [mm] | $d/t$ | Thickness under patch [mm] |
 |------|---------------|----------|-------|----------------------------|
-| 0.80 | 0.100 | 1.990 | 1.99 | 0.80 |
-| 0.85 | 0.075 | 1.726 | 1.73 | 0.85 |
-| 0.90 | 0.050 | 1.411 | 1.41 | 0.90 |
-| 0.95 | 0.025 | 0.999 | 1.00 | 0.95 |
+| 0.80 | 0.100 | 1.536 | 1.54 | 0.80 |
+| 0.85 | 0.075 | 1.333 | 1.33 | 0.85 |
+| 0.90 | 0.050 | 1.091 | 1.09 | 0.90 |
+| 0.95 | 0.025 | 0.773 | 0.77 | 0.95 |
 
 `--d` overrides this with a fixed patch diameter and no thinning. `--shape square` replaces
 the circle with a $d \times d$ square.
@@ -322,8 +322,7 @@ necking (or collapse) value when available, otherwise the elastic value.
 | `results/figures/dsif_friction_limit.png` | Fields for the middle SF case. Left: elastic von Mises at $F_{t,el}$. Right: equivalent plastic strain at the last converged plastic step |
 
 Field plots show the per-element maximum over Gauss points. The plastic snapshot is the last
-converged increment, which can be slightly past the interpolated necking force (e.g. 223 N
-shown vs 220.9 N reported at SF 0.9).
+converged increment, which can be one load step (a few N) past the interpolated necking force.
 
 ---
 
@@ -350,22 +349,22 @@ relative to the finest mesh ($n_{patch} = 24$):
 
 | SF   | $n_{patch}$ | $h$ [mm] | Elements | $F_{t,el}$ [N] | Δ | $F_{t,neck}$ [N] | Δ |
 |------|----|--------|--------|-------|-------|-------|-------|
-| 0.80 | 8  | 0.249 | 6 724  | 194.9 | +1.9 % | 285.2 | +4.6 % |
-|      | 12 | 0.166 | 10 000 | 192.8 | +0.8 % | 278.9 | +2.3 % |
-|      | 16 | 0.124 | 13 456 | 191.1 | −0.1 % | 273.1 | +0.2 % |
-|      | 24 | 0.083 | 21 316 | 191.3 | —      | 272.6 | —      |
-| 0.85 | 8  | 0.216 | 7 056  | 180.4 | +1.9 % | 264.0 | +4.5 % |
-|      | 12 | 0.144 | 10 404 | 178.4 | +0.7 % | 257.9 | +2.1 % |
-|      | 16 | 0.108 | 13 924 | 177.1 | −0.0 % | 253.4 | +0.3 % |
-|      | 24 | 0.072 | 21 904 | 177.1 | —      | 252.6 | —      |
-| 0.90 | 8  | 0.176 | 7 396  | 156.5 | +2.1 % | 229.7 | +4.5 % |
-|      | 12 | 0.118 | 10 816 | 154.9 | +1.1 % | 224.2 | +2.0 % |
-|      | 16 | 0.088 | 14 400 | 153.9 | +0.4 % | 220.9 | +0.5 % |
-|      | 24 | 0.059 | 22 500 | 153.3 | —      | 219.8 | —      |
-| 0.95 | 8  | 0.125 | 8 464  | 116.4 | +1.9 % | 172.3 | +4.3 % |
-|      | 12 | 0.083 | 12 100 | 115.5 | +1.1 % | 168.2 | +1.8 % |
-|      | 16 | 0.062 | 15 876 | 114.8 | +0.4 % | 166.2 | +0.6 % |
-|      | 24 | 0.042 | 24 336 | 114.3 | —      | 165.2 | —      |
+| 0.80 | 8  | 0.192 | 7 396  | 150.5 | +1.9 % | 220.1 | +4.6 % |
+|      | 12 | 0.128 | 10 404 | 148.9 | +0.8 % | 215.3 | +2.3 % |
+|      | 16 | 0.096 | 14 400 | 147.6 | −0.1 % | 210.8 | +0.2 % |
+|      | 24 | 0.064 | 21 904 | 147.7 | —      | 210.4 | —      |
+| 0.85 | 8  | 0.167 | 7 744  | 139.4 | +1.9 % | 204.0 | +4.5 % |
+|      | 12 | 0.111 | 11 236 | 137.8 | +0.7 % | 199.3 | +2.1 % |
+|      | 16 | 0.083 | 14 884 | 136.8 | −0.0 % | 195.8 | +0.3 % |
+|      | 24 | 0.056 | 22 500 | 136.9 | —      | 195.1 | —      |
+| 0.90 | 8  | 0.136 | 8 100  | 121.0 | +2.1 % | 177.6 | +4.5 % |
+|      | 12 | 0.091 | 11 664 | 119.8 | +1.1 % | 173.4 | +2.0 % |
+|      | 16 | 0.068 | 15 376 | 119.0 | +0.4 % | 170.8 | +0.5 % |
+|      | 24 | 0.045 | 23 716 | 118.5 | —      | 170.0 | —      |
+| 0.95 | 8  | 0.097 | 9 216  | 90.1  | +1.9 % | 133.3 | +4.3 % |
+|      | 12 | 0.064 | 12 544 | 89.4  | +1.1 % | 130.2 | +1.8 % |
+|      | 16 | 0.048 | 16 384 | 88.8  | +0.4 % | 128.7 | +0.6 % |
+|      | 24 | 0.032 | 24 964 | 88.5  | —      | 127.9 | —      |
 
 ![Mesh convergence](results/figures/mesh_convergence.png)
 
@@ -428,10 +427,10 @@ Every squeeze factor was rerun with sheet sizes D = 100, 200 and 400 mm:
 
 | SF   | $F_{t,neck}$ at D = 100 / 200 / 400 mm [N] | Max change |
 |------|-------------------------------|------------|
-| 0.80 | 273.1 / 273.1 / 273.1 | < 0.01 % |
-| 0.85 | 253.4 / 253.4 / 253.4 | < 0.01 % |
-| 0.90 | 220.9 / 220.9 / 220.9 | < 0.01 % |
-| 0.95 | 166.2 / 166.2 / 166.2 | < 0.01 % |
+| 0.80 | 210.8 / 210.8 / 210.8 | < 0.01 % |
+| 0.85 | 195.8 / 195.8 / 195.8 | < 0.01 % |
+| 0.90 | 170.8 / 170.8 / 170.8 | < 0.01 % |
+| 0.95 | 128.7 / 128.7 / 128.7 | < 0.01 % |
 
 The elastic tear forces are equally unaffected. The stress field decays as $1/r$
 (section 8.2), so at 50 mm from the tool it is already about 1/50 of its value at the patch
@@ -441,14 +440,14 @@ blank, as long as it's a few centimetres from the clamp.
 
 ### 8.4 3D solid model (to do, in ANSYS)
 This is the most important remaining check. It tests the membrane assumption itself, which
-is weakest at SF 0.9 and 0.95 ($d/t \le 1.41$). Suggested setup in ANSYS Mechanical:
+is weakest at SF 0.85–0.95 ($d/t \le 1.33$). Suggested setup in ANSYS Mechanical:
 
 - **Geometry:** sheet 100 × 100 × 1 mm (8.3 shows 100 mm is enough). Model one quarter:
   the half above the mid-plane (the two tools mirror each other) and the half with $y \ge 0$.
   - Mid-plane ($z = 0$): $u_z = 0$.
   - Plane $y = 0$: $u_y = 0$.
   - Outer edges: fixed.
-- **Tool:** a rigid hemisphere, R = 5 mm.
+- **Tool:** a rigid hemisphere, R = 3 mm.
 - **Mesh:** at least 4 elements through the thickness under the tool, with element size
   about 0.06–0.1 mm in a 3 mm region around the contact. Run a quick mesh check there too.
 - **Material:** isotropic elasticity (E = 69 GPa, ν = 0.33) plus **multilinear isotropic
@@ -468,7 +467,7 @@ is weakest at SF 0.9 and 0.95 ($d/t \le 1.41$). Suggested setup in ANSYS Mechani
   necking strain 0.219, and compare it with this model's $\mu_{max}$ at the same $F_n$
   (the README table).
 
-Agreement within about 10–20 % would support the membrane model. A large gap at SF 0.9–0.95
+Agreement within about 10–20 % would support the membrane model. A large gap at SF 0.85–0.95
 but not at SF 0.8 would confirm that membrane theory breaks down when $d \approx t$. Put the
 ANSYS model in its own study (e.g. `mechanical/02-dsif-3d-validation/`) and reference it here.
 
